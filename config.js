@@ -7,9 +7,13 @@ window.LOJA = {
   subtitulo: "Revendedora Autorizada",
   ciclo: "Ciclo 15 · até 31/12",
 
-  /* Valor somado ao preço da tabela Cacau Show em CADA produto (R$).
+  /* Valor somado ao preço da loja Cacau Show em CADA produto (R$):
+     - preço da loja a partir de R$ 20,00  -> soma R$ 3,00 (acrescimo)
+     - preço da loja abaixo de R$ 20,00    -> soma R$ 2,00 (acrescimoMenor)
      Para um produto específico, preencha a coluna "acrescimo" na planilha. */
   acrescimo: 3.00,
+  acrescimoMenor: 2.00,
+  valorLimite: 20.00,
 
   /* Tabela de produtos:
      - Deixe vazio ("") para usar o arquivo produtos.csv que está junto do site.

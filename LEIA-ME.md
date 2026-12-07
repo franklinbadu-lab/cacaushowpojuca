@@ -8,7 +8,7 @@ Site de vendas em que o cliente escolhe os produtos, monta o carrinho e envia o 
 |---|---|
 | `index.html` | A página da loja (não precisa mexer) |
 | `produtos.csv` | **Tabela de produtos e preços.** É o único arquivo que você atualiza a cada ciclo |
-| `config.js` | Nome da loja, WhatsApps, e-mail, chave Pix, acréscimo de R$ 3,00 e entrega |
+| `config.js` | Nome da loja, WhatsApps, e-mail, chave Pix, acréscimo nos preços e entrega |
 | `fotos/` | Fotos dos produtos, com o **código** como nome do arquivo (ex.: `1003189.jpg`) |
 | `assets/` | Visual do site (cores, ícones, imagem de prévia do link) |
 | `google-apps-script.gs` | Opcional: grava cada pedido numa Planilha Google |
@@ -40,7 +40,7 @@ No **primeiro pedido** feito no site, o serviço FormSubmit envia um e-mail de *
 
 ## 3) Atualizar preços a cada novo ciclo
 
-Os preços do site = **preço da tabela Cacau Show + R$ 3,00**. A soma é automática, então você só digita o preço da tabela.
+Os preços do site = **preço da loja Cacau Show + acréscimo**. O acréscimo é **R$ 3,00** para produtos de **R$ 20,00 ou mais** e **R$ 2,00** para os **abaixo de R$ 20,00**. A soma é automática, então você só digita o preço da loja. Para mudar esses valores, altere `acrescimo`, `acrescimoMenor` e `valorLimite` no `config.js`.
 
 1. Abra o `produtos.csv` no **Excel** ou no **Google Planilhas** (separador: ponto e vírgula).
 2. Atualize a coluna **preco_tabela** com a nova tabela. Exemplo: `42,49`.
@@ -55,9 +55,9 @@ Os preços do site = **preço da tabela Cacau Show + R$ 3,00**. A soma é autom�
 |---|---|
 | `codigo` | Código Cacau Show (também é o nome da foto) |
 | `produto`, `categoria`, `peso`, `descricao` | Textos mostrados no site |
-| `preco_tabela` | Preço da tabela Cacau Show (o site soma R$ 3,00) |
+| `preco_tabela` | Preço da loja Cacau Show (o site soma o acréscimo) |
 | `preco_promocional` | Opcional: preço de tabela em promoção. Aparece riscado ("de/por"), com o selo de % e na seção **Ofertas** |
-| `acrescimo` | Opcional: acréscimo diferente para este produto (ex.: `1,00`). Vazio = R$ 3,00 |
+| `acrescimo` | Opcional: acréscimo diferente para este produto (ex.: `1,00`). Vazio = regra automática (R$ 3,00 ou R$ 2,00) |
 | `status` | `disponivel`, `esgotado`, `ultimas` (últimas unidades) ou `oculto` |
 | `destaque` | `natal`, `lancamento`, `maisvendido`, separados por vírgula |
 | `opcoes` | Cores ou modelos. Ex.: `Vermelho=1004300\|Dourado=1004299` |

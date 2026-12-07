@@ -47,7 +47,8 @@
   function montarProduto(o, idx) {
     const tabela = num(o.preco_tabela);
     if (!o.codigo || isNaN(tabela)) return null;
-    const ac = isNaN(num(o.acrescimo)) ? Number(CFG.acrescimo || 0) : num(o.acrescimo);
+    const acPadrao = (CFG.acrescimoMenor != null && tabela < Number(CFG.valorLimite || 0)) ? Number(CFG.acrescimoMenor) : Number(CFG.acrescimo || 0);
+    const ac = isNaN(num(o.acrescimo)) ? acPadrao : num(o.acrescimo);
     const promo = num(o.preco_promocional);
     const status = norm(o.status).replace(/\s+/g, "");
     const st = status.startsWith("esg") ? "esgotado" : status.startsWith("ult") ? "ultimas" : status.startsWith("ocul") ? "oculto" : "disponivel";
