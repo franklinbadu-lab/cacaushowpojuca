@@ -1,0 +1,17 @@
+COMO COLOCAR AS FOTOS DOS PRODUTOS
+==================================
+
+1. Salve a foto de cada produto nesta pasta "fotos".
+2. O nome do arquivo deve ser o CÓDIGO do produto (coluna "codigo" da planilha).
+   Exemplos:
+     1003189.jpg   -> Panettone Trufado
+     1002633.jpg   -> Trufa ao Leite Tradicional
+     CESTA-LACREME.jpg -> Cesta laCreme
+3. Formatos aceitos: .jpg, .png ou .webp
+4. Tamanho recomendado: quadrada, cerca de 800 x 800 pixels, fundo branco ou claro.
+   Fotos menores que 300 KB deixam o site mais rápido.
+
+Produto sem foto aparece com uma ilustração elegante e o código, até você colocar a imagem.
+
+Se quiser usar outro nome de arquivo, ou um link de imagem da internet, escreva
+esse nome ou link na coluna "foto" da planilha.

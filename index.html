@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Cacau Show Pojuca · Peça seus chocolates pelo WhatsApp</title>
+  <meta name="description" content="Revendedora autorizada Cacau Show em Pojuca. Panettones, trufas, caixas de bombons e presentes de Natal. Escolha, monte seu carrinho e peça pelo WhatsApp. Entrega grátis no Retiro.">
+  <meta name="theme-color" content="#2a160d">
+
+  <!-- Prévia do link no WhatsApp/Instagram (troque o endereço se o nome do site for outro) -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Cacau Show Pojuca 🍫 Natal 2026">
+  <meta property="og:description" content="Panettones, trufas e presentes. Monte seu pedido e envie pelo WhatsApp. Entrega grátis no Retiro!">
+  <meta property="og:image" content="https://franklinbadu-lab.github.io/cacaushowpojuca/assets/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+<header class="topo" id="topo">
+  <div class="topo__inner">
+    <a class="marca" href="#" aria-label="Início">
+      <svg class="marca__icone" viewBox="0 0 48 48" aria-hidden="true">
+        <defs><linearGradient id="gm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3d89b"/><stop offset="1" stop-color="#b8873d"/></linearGradient></defs>
+        <circle cx="24" cy="24" r="23" fill="#3a1f12" stroke="url(#gm)" stroke-width="2"/>
+        <path d="M24 9c7 3 10 9 10 15s-3 12-10 15c-7-3-10-9-10-15s3-12 10-15z" fill="none" stroke="url(#gm)" stroke-width="2.2"/>
+        <path d="M24 11v26M19 15l5 4 5-4M18 22l6 4 6-4M18 29l6 4 6-4" fill="none" stroke="url(#gm)" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+      <span class="marca__texto">
+        <strong data-loja="nome">Cacau Show Pojuca</strong>
+        <small data-loja="subtitulo">Revendedora Autorizada</small>
+      </span>
+    </a>
+    <button class="btn-carrinho" id="abrirCarrinho" aria-label="Abrir carrinho">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 7a3 3 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+      <span class="btn-carrinho__qtd" id="qtdCarrinho" hidden>0</span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero__brilho" aria-hidden="true"></div>
+    <div class="hero__inner">
+      <div class="hero__texto">
+        <span class="selo-natal">✦ Natal 2026 · <span data-loja="ciclo">Ciclo 15</span></span>
+        <h1>Felicidade de presente,<br><em>direto pra você.</em></h1>
+        <p>Panettones, trufas, caixas de bombons e presentes de Natal da Cacau Show. Monte seu carrinho e envie o pedido pelo WhatsApp em poucos toques.</p>
+        <div class="hero__acoes">
+          <a href="#sec-natal" class="btn btn--ouro">Ver presentes de Natal</a>
+          <a href="#catalogo" class="btn btn--vazado">Catálogo completo</a>
+        </div>
+        <ul class="hero__vantagens">
+          <li><span>🚚</span> Entrega <b>grátis no Retiro</b></li>
+          <li><span>💳</span> Pix, cartão ou dinheiro</li>
+          <li><span>🏠</span> Ou retire com a gente</li>
+        </ul>
+      </div>
+      <div class="hero__arte" aria-hidden="true">
+        <div class="caixa-presente">
+          <div class="caixa-presente__tampa"></div>
+          <div class="caixa-presente__corpo">
+            <span class="trufa t1"></span><span class="trufa t2"></span><span class="trufa t3"></span>
+            <span class="trufa t4"></span><span class="trufa t5"></span><span class="trufa t6"></span>
+          </div>
+          <div class="caixa-presente__laco"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="passos" aria-label="Como comprar">
+    <div class="passo"><b>1</b><span>Escolha seus chocolates</span></div>
+    <div class="passo"><b>2</b><span>Adicione ao carrinho</span></div>
+    <div class="passo"><b>3</b><span>Envie pelo WhatsApp</span></div>
+  </section>
+
+  <div class="busca-wrap" id="catalogo">
+    <div class="busca">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input type="search" id="busca" placeholder="Buscar: trufa, panettone, pistache…" autocomplete="off" aria-label="Buscar produtos">
+      <select id="ordenar" aria-label="Ordenar">
+        <option value="rel">Relevância</option>
+        <option value="menor">Menor preço</option>
+        <option value="maior">Maior preço</option>
+        <option value="az">A–Z</option>
+      </select>
+    </div>
+    <nav class="chips" id="chips" aria-label="Categorias"></nav>
+  </div>
+
+  <div id="vitrine" class="vitrine">
+    <div class="carregando"><span class="spinner"></span> Carregando delícias…</div>
+  </div>
+</main>
+
+<footer class="rodape">
+  <div class="rodape__inner">
+    <div>
+      <h3 data-loja="nome">Cacau Show Pojuca</h3>
+      <p>Revendedora autorizada Cacau Show em Pojuca – BA.</p>
+      <div class="rodape__contatos" id="contatosRodape"></div>
+    </div>
+    <div>
+      <h4>Entrega</h4>
+      <p>🚚 Grátis no bairro do <b>Retiro</b>.<br>Demais localidades: taxa combinada pelo WhatsApp.<br>🏠 Ou retire com a vendedora.</p>
+    </div>
+    <div>
+      <h4>Pagamento</h4>
+      <p>Pix · Cartão de crédito/débito · Dinheiro</p>
+    </div>
+  </div>
+  <p class="rodape__legal">Imagens ilustrativas. Preços e disponibilidade sujeitos a alteração sem aviso prévio. <span data-loja="ciclo"></span>.
+  Bebidas e produtos com álcool: venda proibida para menores de 18 anos. Se beber, não dirija.
+  Cacau Show é marca de seu respectivo titular; esta é uma página independente de revenda autorizada.</p>
+</footer>
+
+<!-- Barra flutuante do carrinho (celular) -->
+<button class="barra-carrinho" id="barraCarrinho" hidden>
+  <span class="barra-carrinho__qtd" id="barraQtd">0 itens</span>
+  <span>Ver carrinho</span>
+  <strong id="barraTotal">R$ 0,00</strong>
+</button>
+
+<!-- Modal de produto -->
+<div class="modal" id="modal" hidden>
+  <div class="modal__fundo" data-fechar></div>
+  <div class="modal__caixa" role="dialog" aria-modal="true" aria-labelledby="modalTitulo">
+    <button class="fechar" data-fechar aria-label="Fechar">×</button>
+    <div id="modalConteudo"></div>
+  </div>
+</div>
+
+<!-- Gaveta do carrinho -->
+<div class="gaveta" id="gaveta" hidden>
+  <div class="gaveta__fundo" data-fechar-gaveta></div>
+  <aside class="gaveta__painel" role="dialog" aria-modal="true" aria-label="Carrinho">
+    <div class="gaveta__topo">
+      <button class="voltar" id="voltarCarrinho" hidden aria-label="Voltar">‹</button>
+      <h2 id="gavetaTitulo">Seu carrinho</h2>
+      <button class="fechar" data-fechar-gaveta aria-label="Fechar">×</button>
+    </div>
+    <div class="gaveta__corpo" id="gavetaCorpo"></div>
+    <div class="gaveta__rodape" id="gavetaRodape"></div>
+  </aside>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<noscript><p style="padding:2rem;text-align:center">Ative o JavaScript para ver o catálogo.</p></noscript>
+
+<script src="config.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
