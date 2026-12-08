@@ -21,13 +21,11 @@ window.LOJA = {
   acrescimoMenor: 2.00,
   valorLimite: 20.00,
 
-  /* Tabela de produtos:
-     - Deixe vazio ("") para usar a planilha produtos.xlsx que está junto do site
-       (se ela não existir, o site usa produtos.csv).
-     - Ou cole aqui o link da Planilha Google publicada como CSV
-       (Arquivo > Compartilhar > Publicar na Web > CSV). Assim, basta editar a
-       planilha que o site atualiza sozinho, sem publicar de novo. */
-  planilhaUrl: "",
+  /* Tabela de produtos — Planilha Google (o site atualiza sozinho a cada alteração):
+     cole aqui o link da planilha. Ela precisa estar compartilhada como
+     "Qualquer pessoa com o link: Leitor". Se o link falhar, o site usa produtos.xlsx. */
+  planilhaUrl: "https://docs.google.com/spreadsheets/d/1vvuxdkYDOZ1uquKtloABkFEe58pt6MdZ5QRyQxIj6QQ/edit",
+  planilhaAba: "Produtos",
 
   /* Vendedoras que recebem o pedido no WhatsApp (DDI 55 + DDD + número, só dígitos) */
   vendedoras: [

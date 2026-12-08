@@ -7,7 +7,7 @@ Site de vendas em que o cliente escolhe os produtos, monta o carrinho e envia o 
 | Arquivo | Para que serve |
 |---|---|
 | `index.html` | A página da loja (não precisa mexer) |
-| `produtos.xlsx` | **Planilha de produtos e preços (Excel).** É o arquivo que você atualiza. Tem listas suspensas em *status* e *destaque* |
+| `produtos.xlsx` | Cópia reserva da planilha de produtos (o site usa a **Planilha Google**, veja o passo 3) |
 | `produtos.csv` | Cópia reserva da tabela (o site só usa se o `produtos.xlsx` faltar) |
 | `config.js` | Nome da loja, WhatsApps, e-mail, chave Pix, acréscimo nos preços e entrega |
 | `fotos/` | Fotos dos produtos, com o **código** como nome do arquivo (ex.: `1003189.jpg`) |
@@ -39,19 +39,29 @@ No **primeiro pedido** feito no site, o serviço FormSubmit envia um e-mail de *
 
 *Opcional, para guardar os pedidos numa planilha:* siga as instruções no topo do arquivo `google-apps-script.gs`.
 
-## 3) Atualizar preços e produtos
+## 3) Atualizar preços e produtos (o site atualiza sozinho)
 
-Os preços do site = **preço da loja Cacau Show + acréscimo**. O acréscimo é **R$ 3,00** para produtos de **R$ 20,00 ou mais** e **R$ 2,00** para os **abaixo de R$ 20,00**. A soma é automática, então você só digita o preço da loja. Para mudar esses valores, altere `acrescimo`, `acrescimoMenor` e `valorLimite` no `config.js`.
+A tabela de produtos fica numa **Planilha Google**: **Produtos - Cacau Show Pojuca (site)**, no Google Drive.
 
-1. Abra o `produtos.xlsx` no **Excel** (ou importe no Google Planilhas).
-2. Atualize a coluna **preco_tabela**. Exemplo: `42,49`.
-3. Em **status** e **destaque**, clique na célula e escolha na **setinha da lista**.
-4. Produto novo: acrescente uma linha. Produto que saiu: marque **Indisponível** ou apague a linha.
-5. Salve com o mesmo nome (`produtos.xlsx`) e envie para o GitHub (passo 1).
+**Link:** https://docs.google.com/spreadsheets/d/1vvuxdkYDOZ1uquKtloABkFEe58pt6MdZ5QRyQxIj6QQ/edit
 
-A aba **Como usar**, dentro da planilha, repete essas instruções. Não mude o nome das colunas da linha 1 nem o nome da aba **Produtos**.
+**Toda alteração salva na planilha aparece no site sozinha**, sem enviar nada ao GitHub:
+- quem abrir o site vê a versão nova na hora;
+- quem já está com o site aberto vê a mudança em até 2 minutos.
 
-**Atualizar sem publicar de novo:** importe o `produtos.xlsx` numa Planilha Google (as listas suspensas continuam), vá em *Arquivo → Compartilhar → Publicar na Web → aba Produtos → formato CSV*, copie o link e cole em `planilhaUrl` no `config.js`. Publique uma última vez. Depois disso, **qualquer mudança na planilha aparece no site sozinha**, inclusive pelo celular.
+O Google salva sozinho, e dá para editar pelo celular (app Planilhas Google) ou pelo computador.
+
+1. Abra a planilha (aba **Produtos**).
+2. Atualize a coluna **preco_tabela** com o preço da loja. Exemplo: `42,49`. O site soma o acréscimo.
+3. Em **status** e **destaque**, clique na célula e escolha na **lista**.
+4. Produto novo: escreva numa linha vazia no fim. Produto que saiu: marque **Indisponível** ou apague a linha.
+
+Os preços do site = **preço da loja Cacau Show + acréscimo**: **R$ 3,00** para produtos de **R$ 20,00 ou mais** e **R$ 2,00** para os **abaixo de R$ 20,00**. Para mudar, altere `acrescimo`, `acrescimoMenor` e `valorLimite` no `config.js`.
+
+**Cuidados:**
+- Não mude o nome das colunas da linha 1 nem o nome da aba **Produtos**.
+- Deixe o compartilhamento como **"Qualquer pessoa com o link: Leitor"**, para o site conseguir ler. Para outra pessoa editar (Taise ou Jade), clique em **Compartilhar** e convide pelo e-mail como **Editor**.
+- Se a planilha ficar fora do ar, o site usa sozinho a cópia reserva `produtos.xlsx` que está no GitHub. De vez em quando, vale baixar a planilha (*Arquivo → Fazer download → Excel*) e enviar como `produtos.xlsx` para o GitHub, para manter a reserva em dia.
 
 ### Colunas da planilha
 

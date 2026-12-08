@@ -90,9 +90,17 @@
   async function lerTabela() {
     // 1) Planilha Google publicada (CSV)  2) produtos.xlsx  3) produtos.csv
     if (CFG.planilhaUrl) {
-      const r = await fetch(CFG.planilhaUrl, { cache: "no-store" });
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      return parseCSV(await r.text());
+      try {
+        let url = String(CFG.planilhaUrl).trim();
+        // Aceita o link normal da Planilha Google (…/spreadsheets/d/ID/edit…) e lê a aba "Produtos"
+        const m = url.match(/docs\.google\.com\/spreadsheets\/d\/([\w-]{20,})/);
+        if (m && !/\/pub|output=csv|tqx=out:csv/.test(url)) url = `https://docs.google.com/spreadsheets/d/${m[1]}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(CFG.planilhaAba || "Produtos")}`;
+        const r = await fetch(url + (url.includes("?") ? "&" : "?") + "_=" + Date.now(), { cache: "no-store" });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        const linhas = parseCSV(await r.text());
+        if (linhas.length > 1 && linhas[0].some((h) => norm(h) === "codigo")) return linhas;
+        throw new Error("planilha sem a coluna codigo");
+      } catch (e) { console.warn("Planilha Google indisponível, usando produtos.xlsx", e); }
     }
     if (window.XLSX) {
       try {
@@ -115,6 +123,7 @@
   async function carregarProdutos() {
     const linhas = await lerTabela();
     const cab = linhas.shift().map((h) => norm(h).replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, ""));
+    MAPA.clear();
     PRODUTOS = linhas.map((l, i) => {
       const o = {}; cab.forEach((h, j) => (o[h] = (l[j] ?? "").trim())); return montarProduto(o, i);
     }).filter((p) => p && p.status !== "oculto");
@@ -716,6 +725,21 @@
     limparInvalidos(); renderChips(); renderVitrine(); atualizarCarrinhoUI();
     const m = location.hash.match(/^#p=(.+)$/);
     if (m) abrirProduto(decodeURIComponent(m[1]));
+    // Atualização automática: confere a planilha a cada 2 minutos enquanto o site está aberto
+    let assinatura = JSON.stringify(PRODUTOS.map((p) => [p.id, p.nome, p.final, p.status, [...p.dest]]));
+    setInterval(async () => {
+      if (document.hidden || !$("#modal").hidden) return;
+      try {
+        const antes = PRODUTOS;
+        await carregarProdutos();
+        const nova = JSON.stringify(PRODUTOS.map((p) => [p.id, p.nome, p.final, p.status, [...p.dest]]));
+        if (!PRODUTOS.length) { PRODUTOS = antes; antes.forEach((p) => MAPA.set(p.id, p)); return; }
+        if (nova === assinatura) return;
+        assinatura = nova;
+        const y = scrollY;
+        limparInvalidos(); renderChips(); renderVitrine(); atualizarCarrinhoUI(); scrollTo(0, y);
+      } catch (_) {}
+    }, 120000);
   }
   iniciar();
 })();
