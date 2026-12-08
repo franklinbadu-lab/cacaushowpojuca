@@ -1,13 +1,13 @@
 # 📣 Textos prontos para divulgação
 
-> Troque `franklinbadu-lab.github.io/cacaushowpojuca` pelo endereço final do site, se for outro.
+> Se você seguir o passo 8 do LEIA-ME (endereço sem "franklinbadu-lab"), troque `franklinbadu-lab.github.io/cacaushowpojuca` pelo endereço novo, por exemplo `cacaushowpojuca.github.io`.
 
 ## Bio do Instagram
 
 ```
 🍫 Cacau Show Pojuca | Revendedora autorizada
 🎄 Panettones, trufas e presentes de Natal
-🚚 Entrega GRÁTIS no Retiro · Pix, cartão ou dinheiro
+🚚 Entrega GRÁTIS no bairro do Retiro · Pix, cartão ou dinheiro
 👇 Monte seu pedido e envie pelo WhatsApp
 ```
 **Link da bio:** https://franklinbadu-lab.github.io/cacaushowpojuca/
@@ -24,7 +24,7 @@ para presentear quem você ama (ou para se presentear 😉).
 🛒 Adicione ao carrinho
 📲 Envie o pedido pelo WhatsApp em 1 toque
 
-🚚 Entrega grátis no Retiro | 🏠 ou retire com a gente
+🚚 Entrega grátis no bairro do Retiro | 🏠 ou retire com a gente
 💳 Pix, cartão ou dinheiro
 
 👉 Link na bio!
@@ -44,7 +44,7 @@ colocar no carrinho e enviar o pedido direto no WhatsApp 👇
 👉 https://franklinbadu-lab.github.io/cacaushowpojuca/
 
 ✅ Panettones, trufas, caixas de bombons e presentes
-🚚 Entrega GRÁTIS no Retiro
+🚚 Entrega GRÁTIS no bairro do Retiro
 💳 Pix, cartão ou dinheiro
 
 Qualquer dúvida, é só me chamar! 💛
@@ -55,5 +55,5 @@ Taise e Jade – Cacau Show Pojuca
 
 ```
 🎄 Natal Cacau Show em Pojuca! Peça pelo link 👉 franklinbadu-lab.github.io/cacaushowpojuca
-🚚 Entrega grátis no Retiro 🍫
+🚚 Entrega grátis no bairro do Retiro 🍫
 ```

@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Cacau Show Pojuca · Peça seus chocolates pelo WhatsApp</title>
-  <meta name="description" content="Revendedora autorizada Cacau Show em Pojuca. Panettones, trufas, caixas de bombons e presentes de Natal. Escolha, monte seu carrinho e peça pelo WhatsApp. Entrega grátis no Retiro.">
-  <meta name="theme-color" content="#2a160d">
+  <meta name="description" content="Revendedora autorizada Cacau Show em Pojuca. Panettones, trufas, caixas de bombons e presentes de Natal. Escolha, monte seu carrinho e peça pelo WhatsApp. Entrega grátis no bairro do Retiro.">
+  <meta name="theme-color" content="#3b1a0e">
 
   <!-- Prévia do link no WhatsApp/Instagram (troque o endereço se o nome do site for outro) -->
   <meta property="og:type" content="website">
   <meta property="og:title" content="Cacau Show Pojuca 🍫 Natal 2026">
-  <meta property="og:description" content="Panettones, trufas e presentes. Monte seu pedido e envie pelo WhatsApp. Entrega grátis no Retiro!">
+  <meta property="og:description" content="Panettones, trufas e presentes. Monte seu pedido e envie pelo WhatsApp. Entrega grátis no bairro do Retiro!">
   <meta property="og:image" content="https://franklinbadu-lab.github.io/cacaushowpojuca/assets/og-image.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -23,6 +23,8 @@
   <link rel="stylesheet" href="assets/styles.css">
 </head>
 <body>
+
+<div class="aviso-topo">🎄 <b>Entrega grátis no bairro do Retiro</b> <span class="aviso-topo__sep">·</span> Pedidos <span data-loja="ciclo">até 31/12</span></div>
 
 <header class="topo" id="topo">
   <div class="topo__inner">
@@ -48,9 +50,10 @@
 <main>
   <section class="hero">
     <div class="hero__brilho" aria-hidden="true"></div>
+    <div class="neve" aria-hidden="true"></div>
     <div class="hero__inner">
       <div class="hero__texto">
-        <span class="selo-natal">✦ Natal 2026 · <span data-loja="ciclo">Ciclo 15</span></span>
+        <span class="selo-natal">✦ Natal 2026 · <span data-loja="ciclo">até 31/12</span></span>
         <h1>Felicidade de presente,<br><em>direto pra você.</em></h1>
         <p>Panettones, trufas, caixas de bombons e presentes de Natal da Cacau Show. Monte seu carrinho e envie o pedido pelo WhatsApp em poucos toques.</p>
         <div class="hero__acoes">
@@ -58,21 +61,15 @@
           <a href="#catalogo" class="btn btn--vazado">Catálogo completo</a>
         </div>
         <ul class="hero__vantagens">
-          <li><span>🚚</span> Entrega <b>grátis no Retiro</b></li>
+          <li><span>🚚</span> <b>Entrega grátis no bairro do Retiro</b></li>
           <li><span>💳</span> Pix, cartão ou dinheiro</li>
           <li><span>🏠</span> Ou retire com a gente</li>
         </ul>
       </div>
-      <div class="hero__arte" aria-hidden="true">
-        <div class="caixa-presente">
-          <div class="caixa-presente__tampa"></div>
-          <div class="caixa-presente__corpo">
-            <span class="trufa t1"></span><span class="trufa t2"></span><span class="trufa t3"></span>
-            <span class="trufa t4"></span><span class="trufa t5"></span><span class="trufa t6"></span>
-          </div>
-          <div class="caixa-presente__laco"></div>
-        </div>
-      </div>
+      <figure class="hero__foto">
+        <img src="assets/hero-natal.jpg" alt="Panettone Frutas Vermelhas e Trufa 55% de cacau com morangos e árvore de Natal" width="1000" height="763" fetchpriority="high">
+        <figcaption>Panettone Frutas Vermelhas &amp; Trufa 55% Cacau</figcaption>
+      </figure>
     </div>
   </section>
 
@@ -85,7 +82,7 @@
   <div class="busca-wrap" id="catalogo">
     <div class="busca">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-      <input type="search" id="busca" placeholder="Buscar: trufa, panettone, pistache…" autocomplete="off" aria-label="Buscar produtos">
+      <input type="search" id="busca" placeholder="Buscar produto, código ou data: trufa, panettone, páscoa…" autocomplete="off" aria-label="Buscar produtos">
       <select id="ordenar" aria-label="Ordenar">
         <option value="rel">Relevância</option>
         <option value="menor">Menor preço</option>
@@ -110,14 +107,14 @@
     </div>
     <div>
       <h4>Entrega</h4>
-      <p>🚚 Grátis no bairro do <b>Retiro</b>.<br>Demais localidades: taxa combinada pelo WhatsApp.<br>🏠 Ou retire com a vendedora.</p>
+      <p>🚚 <b>Entrega grátis no bairro do Retiro</b>.<br>Demais localidades: taxa combinada pelo WhatsApp.<br>🏠 Ou retire com a vendedora.</p>
     </div>
     <div>
       <h4>Pagamento</h4>
       <p>Pix · Cartão de crédito/débito · Dinheiro</p>
     </div>
   </div>
-  <p class="rodape__legal">Imagens ilustrativas. Preços e disponibilidade sujeitos a alteração sem aviso prévio. <span data-loja="ciclo"></span>.
+  <p class="rodape__legal">Imagens ilustrativas. Preços e disponibilidade sujeitos a alteração sem aviso prévio. Preços válidos <span data-loja="ciclo">até 31/12</span>.
   Bebidas e produtos com álcool: venda proibida para menores de 18 anos. Se beber, não dirija.
   Cacau Show é marca de seu respectivo titular; esta é uma página independente de revenda autorizada.</p>
 </footer>
@@ -157,6 +154,7 @@
 <noscript><p style="padding:2rem;text-align:center">Ative o JavaScript para ver o catálogo.</p></noscript>
 
 <script src="config.js"></script>
+<script src="assets/xlsx.mini.min.js"></script>
 <script src="assets/app.js"></script>
 </body>
 </html>

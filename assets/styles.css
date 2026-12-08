@@ -33,11 +33,12 @@ a{color:inherit}
 
 /* ---------- Hero ---------- */
 .hero{position:relative;overflow:hidden;color:var(--creme);background:
-  radial-gradient(1200px 500px at 85% -10%,rgba(201,163,92,.28),transparent 60%),
-  radial-gradient(900px 500px at -10% 120%,rgba(163,23,47,.35),transparent 60%),
-  linear-gradient(160deg,var(--c800),var(--c900) 70%)}
+  radial-gradient(900px 520px at 80% 40%,rgba(196,42,67,.45),transparent 65%),
+  radial-gradient(800px 500px at -10% 110%,rgba(24,77,46,.55),transparent 60%),
+  radial-gradient(1000px 400px at 50% -20%,rgba(201,163,92,.25),transparent 60%),
+  linear-gradient(160deg,#3b1a0e,#22100a 70%)}
 .hero__brilho{position:absolute;inset:0;background-image:radial-gradient(rgba(246,226,179,.55) 1px,transparent 1.5px);background-size:46px 46px;opacity:.13;mask-image:linear-gradient(to bottom,#000,transparent)}
-.hero__inner{position:relative;max-width:1200px;margin:0 auto;padding:44px 20px 56px;display:grid;grid-template-columns:1.25fr 1fr;gap:24px;align-items:center}
+.hero__inner{position:relative;max-width:1200px;margin:0 auto;padding:44px 20px 64px;display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center}
 .selo-natal{display:inline-block;font-size:.78rem;letter-spacing:.06em;padding:7px 14px;border-radius:999px;border:1px solid rgba(232,201,135,.5);color:var(--ouro3);background:rgba(163,23,47,.35)}
 .hero h1{font-family:var(--serif);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.7rem);line-height:1.04;margin:18px 0 14px;letter-spacing:-.5px}
 .hero h1 em{font-style:italic;font-weight:600;background:linear-gradient(90deg,var(--ouro3),var(--ouro));-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -52,18 +53,18 @@ a{color:inherit}
 .hero__vantagens b{color:var(--ouro3)}
 .hero__vantagens span{margin-right:4px}
 
-/* Caixa de presente desenhada em CSS */
-.hero__arte{display:grid;place-items:center;min-height:300px}
-.caixa-presente{position:relative;width:min(330px,80%);aspect-ratio:1.15;transform:rotate(-6deg);filter:drop-shadow(0 30px 40px rgba(0,0,0,.5));animation:flutua 6s ease-in-out infinite}
-@keyframes flutua{50%{transform:rotate(-4deg) translateY(-10px)}}
-.caixa-presente__corpo{position:absolute;inset:16% 0 0;border-radius:14px;background:linear-gradient(145deg,#5a301c,#2c150b);border:3px solid var(--ouro);display:grid;grid-template-columns:repeat(3,1fr);gap:7%;padding:10%;}
-.caixa-presente__tampa{position:absolute;left:-4%;right:-4%;top:0;height:22%;border-radius:12px;background:linear-gradient(180deg,var(--vermelho2),var(--vermelho));border:3px solid var(--ouro);z-index:2;transform:rotate(-8deg) translate(-6%,-38%)}
-.caixa-presente__laco{position:absolute;z-index:3;top:-16%;left:28%;width:26%;aspect-ratio:1;border-radius:50% 50% 50% 0;border:8px solid var(--ouro2);transform:rotate(-30deg);border-color:var(--ouro2) var(--ouro) var(--ouro) var(--ouro2)}
-.trufa{border-radius:50%;background:radial-gradient(circle at 35% 30%,#8b5434,#3b1d0f 60%,#25110a);box-shadow:inset 0 -6px 10px rgba(0,0,0,.35),0 4px 8px rgba(0,0,0,.4);position:relative}
-.trufa::after{content:"";position:absolute;inset:30% 20% auto;height:16%;border-radius:50%;border-top:3px solid rgba(255,235,200,.35)}
-.t2,.t6{background:radial-gradient(circle at 35% 30%,#fff7ea,#e9d6b8 60%,#cbb08a)}
-.t4{background:radial-gradient(circle at 35% 30%,#f4c9cf,#c94f63 60%,#8f2236)}
-.t2::after,.t6::after{border-top-color:rgba(107,61,36,.45)}
+/* Foto real de Natal */
+.hero__foto{margin:0;position:relative;border-radius:28px;overflow:hidden;border:2px solid rgba(232,201,135,.6);box-shadow:0 30px 60px -20px rgba(0,0,0,.7),0 0 0 8px rgba(201,163,92,.12);transform:rotate(1.2deg)}
+.hero__foto img{width:100%;height:100%;object-fit:cover;aspect-ratio:1000/763}
+.hero__foto figcaption{position:absolute;left:12px;bottom:12px;right:12px;font-size:.78rem;font-weight:600;color:#fff;background:rgba(28,14,7,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:8px 12px;border-radius:12px;width:max-content;max-width:calc(100% - 24px)}
+.hero__foto::before{content:"";position:absolute;inset:0;background:linear-gradient(200deg,rgba(255,240,200,.18),transparent 40%);pointer-events:none;z-index:1}
+/* neve suave */
+.neve{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(3px 3px at 20px 30px,rgba(255,255,255,.75),transparent),radial-gradient(2px 2px at 80px 120px,rgba(255,255,255,.6),transparent),radial-gradient(2.5px 2.5px at 150px 60px,rgba(255,255,255,.65),transparent),radial-gradient(2px 2px at 200px 170px,rgba(255,255,255,.5),transparent),radial-gradient(3px 3px at 260px 90px,rgba(255,255,255,.55),transparent);background-size:300px 220px;animation:neve 22s linear infinite;opacity:.55}
+@keyframes neve{to{background-position:60px 440px}}
+/* faixa de aviso */
+.aviso-topo{background:linear-gradient(90deg,#7d1024,#a3172f 50%,#7d1024);color:#fff;text-align:center;font-size:.82rem;padding:7px 12px;letter-spacing:.02em}
+.aviso-topo b{color:var(--ouro3)}
+.aviso-topo__sep{opacity:.6;margin:0 4px}
 
 /* ---------- Passos ---------- */
 .passos{max-width:1000px;margin:-26px auto 0;position:relative;z-index:2;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 16px}
@@ -91,7 +92,7 @@ a{color:inherit}
 .secao__cab h2{font-family:var(--serif);font-size:clamp(1.45rem,3vw,1.95rem);margin:0;line-height:1.15}
 .secao__cab p{margin:4px 0 0;color:var(--suave);font-size:.92rem}
 .secao__cab .ver{flex:none;font-size:.88rem;font-weight:600;color:var(--c500);background:none;border:0;text-decoration:underline;text-underline-offset:3px}
-.secao--natal{background:linear-gradient(135deg,#7d1024,#a3172f 55%,#6a0e1f);color:#fff;border-radius:26px;padding:22px 0 22px 18px;position:relative;overflow:hidden}
+.secao--natal{background:radial-gradient(600px 300px at 100% 0,rgba(232,201,135,.25),transparent 60%),linear-gradient(135deg,#6a0e1f,#a3172f 50%,#1f5a37 140%);color:#fff;border-radius:26px;padding:22px 0 22px 18px;position:relative;overflow:hidden}
 .secao--natal::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.7) 1px,transparent 1.6px);background-size:34px 34px;opacity:.12;pointer-events:none}
 .secao--natal .secao__cab{padding-right:18px;position:relative}
 .secao--natal .secao__cab p{color:#f6d5da}
@@ -119,12 +120,13 @@ a{color:inherit}
 .selo--oferta{background:var(--verde);color:#fff}
 .selo--ultimas{background:var(--laranja);color:#fff}
 .selo--18{background:#111;color:#fff}
+.selo--consultar{background:#f2b705;color:#3b2600}
 .card__info{padding:12px 14px 14px;display:flex;flex-direction:column;flex:1}
 .card__nome{font-weight:600;font-size:.95rem;line-height:1.3;margin:0 0 3px;cursor:pointer;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}
 .card__peso{font-size:.8rem;color:var(--suave)}
 .disp{display:inline-flex;align-items:center;gap:5px;font-size:.74rem;font-weight:600;margin-top:6px}
 .disp::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
-.disp--ok{color:var(--verde)} .disp--ultimas{color:var(--laranja)} .disp--esgotado{color:#a0938a}
+.disp--ok{color:var(--verde)} .disp--ultimas{color:var(--laranja)} .disp--esgotado{color:#a0938a} .disp--consultar{color:#b07a00}
 .card__rodape{margin-top:auto;padding-top:10px;display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
 .preco{display:flex;flex-direction:column;line-height:1.1}
 .preco s{font-size:.78rem;color:#a0938a}
@@ -264,8 +266,11 @@ a{color:inherit}
   .barra-carrinho{left:auto;right:24px;width:380px}
 }
 @media (max-width:820px){
-  .hero__inner{grid-template-columns:1fr;padding:30px 18px 50px}
-  .hero__arte{display:none}
+  .hero__inner{grid-template-columns:1fr;padding:22px 16px 50px;gap:20px}
+  .hero__foto{order:-1;transform:none;border-radius:20px}
+  .hero__foto img{aspect-ratio:16/10}
+  .hero__foto figcaption{font-size:.7rem;padding:6px 10px}
+  .aviso-topo{font-size:.74rem}
   .det{grid-template-columns:1fr}
   .det__foto{aspect-ratio:4/3}
   .det__info{padding:20px}

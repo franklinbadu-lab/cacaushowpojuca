@@ -7,7 +7,8 @@ Site de vendas em que o cliente escolhe os produtos, monta o carrinho e envia o 
 | Arquivo | Para que serve |
 |---|---|
 | `index.html` | A página da loja (não precisa mexer) |
-| `produtos.csv` | **Tabela de produtos e preços.** É o único arquivo que você atualiza a cada ciclo |
+| `produtos.xlsx` | **Planilha de produtos e preços (Excel).** É o arquivo que você atualiza. Tem listas suspensas em *status* e *destaque* |
+| `produtos.csv` | Cópia reserva da tabela (o site só usa se o `produtos.xlsx` faltar) |
 | `config.js` | Nome da loja, WhatsApps, e-mail, chave Pix, acréscimo nos preços e entrega |
 | `fotos/` | Fotos dos produtos, com o **código** como nome do arquivo (ex.: `1003189.jpg`) |
 | `assets/` | Visual do site (cores, ícones, imagem de prévia do link) |
@@ -26,7 +27,7 @@ Os arquivos ficam no repositório `franklinbadu-lab/cacaushowpojuca`, no GitHub.
 **Para publicar uma atualização** (nova tabela ou fotos novas):
 
 1. Entre em github.com/franklinbadu-lab/cacaushowpojuca.
-2. Clique no arquivo a trocar, por exemplo `produtos.csv`.
+2. Clique no arquivo a trocar, por exemplo `produtos.xlsx`.
 3. Use **Add file → Upload files** e arraste a versão nova, com o mesmo nome. Fotos vão dentro da pasta `fotos`.
 4. Clique em **Commit changes**.
 
@@ -38,35 +39,44 @@ No **primeiro pedido** feito no site, o serviço FormSubmit envia um e-mail de *
 
 *Opcional, para guardar os pedidos numa planilha:* siga as instruções no topo do arquivo `google-apps-script.gs`.
 
-## 3) Atualizar preços a cada novo ciclo
+## 3) Atualizar preços e produtos
 
 Os preços do site = **preço da loja Cacau Show + acréscimo**. O acréscimo é **R$ 3,00** para produtos de **R$ 20,00 ou mais** e **R$ 2,00** para os **abaixo de R$ 20,00**. A soma é automática, então você só digita o preço da loja. Para mudar esses valores, altere `acrescimo`, `acrescimoMenor` e `valorLimite` no `config.js`.
 
-1. Abra o `produtos.csv` no **Excel** ou no **Google Planilhas** (separador: ponto e vírgula).
-2. Atualize a coluna **preco_tabela** com a nova tabela. Exemplo: `42,49`.
-3. Produto novo: acrescente uma linha. Produto que saiu: apague a linha ou escreva `oculto` em **status**.
-4. Salve como **CSV (separado por ponto e vírgula)** com o mesmo nome e envie para o GitHub (passo 1).
+1. Abra o `produtos.xlsx` no **Excel** (ou importe no Google Planilhas).
+2. Atualize a coluna **preco_tabela**. Exemplo: `42,49`.
+3. Em **status** e **destaque**, clique na célula e escolha na **setinha da lista**.
+4. Produto novo: acrescente uma linha. Produto que saiu: marque **Indisponível** ou apague a linha.
+5. Salve com o mesmo nome (`produtos.xlsx`) e envie para o GitHub (passo 1).
 
-**Atualizar sem publicar de novo:** importe o `produtos.csv` numa Planilha Google, vá em *Arquivo → Compartilhar → Publicar na Web → formato CSV*, copie o link e cole em `planilhaUrl` no `config.js`. Publique uma última vez. Depois disso, **qualquer mudança na planilha aparece no site sozinha**, inclusive pelo celular.
+A aba **Como usar**, dentro da planilha, repete essas instruções. Não mude o nome das colunas da linha 1 nem o nome da aba **Produtos**.
+
+**Atualizar sem publicar de novo:** importe o `produtos.xlsx` numa Planilha Google (as listas suspensas continuam), vá em *Arquivo → Compartilhar → Publicar na Web → aba Produtos → formato CSV*, copie o link e cole em `planilhaUrl` no `config.js`. Publique uma última vez. Depois disso, **qualquer mudança na planilha aparece no site sozinha**, inclusive pelo celular.
 
 ### Colunas da planilha
 
 | Coluna | O que colocar |
 |---|---|
 | `codigo` | Código Cacau Show (também é o nome da foto) |
-| `produto`, `categoria`, `peso`, `descricao` | Textos mostrados no site |
+| `produto`, `categoria`, `peso`, `descricao` | Textos mostrados no site (categoria tem lista suspensa) |
 | `preco_tabela` | Preço da loja Cacau Show (o site soma o acréscimo) |
-| `preco_promocional` | Opcional: preço de tabela em promoção. Aparece riscado ("de/por"), com o selo de % e na seção **Ofertas** |
+| `preco_promocional` | Opcional: preço da loja em promoção. Aparece riscado ("de/por"), com o selo de % e na seção **Ofertas** |
 | `acrescimo` | Opcional: acréscimo diferente para este produto (ex.: `1,00`). Vazio = regra automática (R$ 3,00 ou R$ 2,00) |
-| `status` | `disponivel`, `esgotado`, `ultimas` (últimas unidades) ou `oculto` |
-| `destaque` | `natal`, `lancamento`, `maisvendido`, separados por vírgula |
+| `status` | Lista: **Disponível**, **A consultar** ou **Indisponível** |
+| `destaque` e `destaque_2` | Lista de datas comemorativas: Natal, Ano Novo, Dia da Mulher, Páscoa, Dia das Mães, Dia dos Namorados, Festa Junina, Dia do Chocolate, Dia dos Avós, Dia dos Pais, Dia das Crianças, Dia dos Professores, Halloween, Black Friday, além de Lançamento e Mais vendido. Use as duas colunas se o produto servir para duas datas |
 | `opcoes` | Cores ou modelos. Ex.: `Vermelho=1004300\|Dourado=1004299` |
 | `foto` | Opcional: outro nome de arquivo ou link de imagem |
 | `aviso` | `+18` para produtos com álcool |
 
-## 4) Disponível ou esgotado
+## 4) Status: Disponível, A consultar ou Indisponível
 
-Na coluna **status**, escreva `esgotado`. O produto continua no site com a faixa **ESGOTADO** e o botão **"Avise-me"**, que manda uma mensagem no WhatsApp da Taise pedindo aviso quando chegar. Quando repor, volte para `disponivel`.
+- **Disponível**: o cliente compra normalmente.
+- **A consultar**: o produto aparece com o selo amarelo **A CONSULTAR**. O cliente pode colocar no pedido, e a mensagem do WhatsApp chega com o item marcado *(a consultar)* para você confirmar.
+- **Indisponível**: o produto continua no site com a faixa **INDISPONÍVEL** e o botão **"Avise-me"**, que manda uma mensagem no WhatsApp da Taise pedindo aviso quando chegar.
+
+### Datas comemorativas
+
+Cada data marcada em **destaque** vira um botão de filtro e uma seção no site, e também entra na busca (quem digitar "páscoa" acha os produtos de Páscoa). A data que aparece em primeiro lugar, no início do site, é `campanhaAtual` no `config.js`. Hoje está `"natal"`. Depois do Natal, troque por `"anonovo"`, `"pascoa"`, `"diadasmaes"` etc.
 
 ## 5) Fotos
 
@@ -78,10 +88,27 @@ No `config.js`, preencha `chave` e `nomeRecebedor` no bloco `pix`. Depois do ped
 
 ## 7) Taxa de entrega
 
-Hoje: **Retiro grátis**, outros bairros **"a combinar"**. Para cobrar um valor fixo, no `config.js` troque `taxaOutrosBairros: null` por, por exemplo, `taxaOutrosBairros: 5.00`.
+Hoje: **entrega grátis no bairro do Retiro**, outros bairros **"a combinar"**. Para cobrar um valor fixo, no `config.js` troque `taxaOutrosBairros: null` por, por exemplo, `taxaOutrosBairros: 5.00`.
 
 ---
 
 ## Testar no computador
 
 Abrir o `index.html` com dois cliques **não funciona**, porque o navegador bloqueia a leitura da tabela. Teste sempre pelo link publicado.
+
+---
+
+## 8) Endereço do site sem "franklinbadu-lab"
+
+O GitHub sempre põe o nome da conta no endereço. Para o site ficar **https://cacaushowpojuca.github.io/**, crie uma organização gratuita com o nome da loja e passe o site para ela:
+
+1. No GitHub, clique no **+** (canto de cima) → **New organization** → plano **Free**. Nome: `cacaushowpojuca` (se estiver ocupado, use outro, por exemplo `lojacacaushowpojuca`).
+2. Abra o repositório **franklinbadu-lab/cacaushowpojuca** → **Settings** → no fim da página, **Transfer** (*Transfer ownership*) → escolha a organização nova → confirme.
+3. Já na organização, abra o repositório → **Settings** → em **Repository name**, escreva `cacaushowpojuca.github.io` (o nome da organização + `.github.io`) → **Rename**.
+4. Ainda em **Settings**, no fim da página, verifique se o repositório está **Public** (*Change visibility → Make public*).
+5. **Settings → Pages** → *Source*: **Deploy from a branch** → branch **main**, pasta **/(root)** → **Save**.
+6. Em 2 minutos o site abre em **https://cacaushowpojuca.github.io/** (ou no nome que você escolheu).
+7. No `index.html`, troque o endereço da linha `og:image` pelo novo (exemplo: `https://cacaushowpojuca.github.io/assets/og-image.jpg`), para a foto aparecer quando o link for compartilhado no WhatsApp.
+
+**Outra opção (paga, cerca de R$ 40 por ano):** registrar um domínio próprio, como `cacaushowpojuca.com.br`, no registro.br e informar em **Settings → Pages → Custom domain**.
+

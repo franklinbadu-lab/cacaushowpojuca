@@ -44,6 +44,21 @@
   const MAPA = new Map();
   const ORDEM_CAT = ["Natal", "Trufas", "laCreme", "Presentes CS", "Dreams", "Bendito Cacao", "Bombons Avulsos", "Tabletes", "Biscoiteria", "Bless Zero Açúcar", "LaNut", "Angel", "Bytes", "Clássicos e Licores", "Infantil", "MonteBello", "Personalize seu Presente", "Lifestyle"];
 
+  /* Datas comemorativas (coluna "destaque" da planilha) */
+  const DATAS = [
+    ["natal", "🎄 Natal", "Natal"], ["anonovo", "🥂 Ano Novo", "Ano Novo"], ["diadamulher", "🌷 Dia da Mulher", "Dia da Mulher"],
+    ["pascoa", "🐰 Páscoa", "Páscoa"], ["diadasmaes", "💐 Dia das Mães", "Dia das Mães"], ["diadosnamorados", "💘 Dia dos Namorados", "Dia dos Namorados"],
+    ["festajunina", "🌽 Festa Junina", "Festa Junina"], ["diadochocolate", "🍫 Dia do Chocolate", "Dia do Chocolate"], ["diadosavos", "👵 Dia dos Avós", "Dia dos Avós"],
+    ["diadospais", "👔 Dia dos Pais", "Dia dos Pais"], ["diadascriancas", "🧸 Dia das Crianças", "Dia das Crianças"], ["diadosprofessores", "🍎 Dia dos Professores", "Dia dos Professores"],
+    ["halloween", "🎃 Halloween", "Halloween"], ["blackfriday", "🖤 Black Friday", "Black Friday"],
+  ];
+  const ALIAS = { lancamentos: "lancamento", novidade: "lancamento", maisvendidos: "maisvendido", ofertas: "oferta", pascoa: "pascoa", diadoschocolate: "diadochocolate", criancas: "diadascriancas", maes: "diadasmaes", pais: "diadospais", namorados: "diadosnamorados" };
+  const chaveDest = (x) => { const k = norm(x).replace(/[^a-z0-9]/g, ""); return ALIAS[k] || k; };
+  const CAMPANHA = chaveDest(CFG.campanhaAtual || "natal");
+  const ROTULOS = { lancamento: "✨ Lançamentos", maisvendido: "❤ Mais vendidos", oferta: "🏷 Ofertas" };
+  const NOMES = { lancamento: "Lançamento novidade", maisvendido: "Mais vendido", oferta: "Oferta promoção" };
+  DATAS.forEach(([k, r, n]) => { ROTULOS[k] = r; NOMES[k] = n; });
+
   function montarProduto(o, idx) {
     const tabela = num(o.preco_tabela);
     if (!o.codigo || isNaN(tabela)) return null;
@@ -51,12 +66,14 @@
     const ac = isNaN(num(o.acrescimo)) ? acPadrao : num(o.acrescimo);
     const promo = num(o.preco_promocional);
     const status = norm(o.status).replace(/\s+/g, "");
-    const st = status.startsWith("esg") ? "esgotado" : status.startsWith("ult") ? "ultimas" : status.startsWith("ocul") ? "oculto" : "disponivel";
-    const dest = new Set(norm(o.destaque).split(/[,|/]+/).map((x) => x.replace(/\s+/g, "")).filter(Boolean));
+    const st = /^(esg|indisp|falt|sem)/.test(status) ? "esgotado" : /consult/.test(status) ? "consultar" : status.startsWith("ult") ? "ultimas" : status.startsWith("ocul") ? "oculto" : "disponivel";
+    const destTxt = Object.keys(o).filter((k) => k.startsWith("destaque")).map((k) => o[k]).join(",");
+    const dest = new Set(destTxt.split(/[,|/;]+/).map(chaveDest).filter(Boolean));
     const preco = round2(tabela + ac);
     const precoPromo = !isNaN(promo) && promo > 0 && promo < tabela ? round2(promo + ac) : null;
     if (precoPromo) dest.add("oferta");
     if (norm(o.categoria) === "natal") dest.add("natal");
+    const destNomes = [...dest].map((d) => NOMES[d] || d).join(" ");
     const opcoes = String(o.opcoes || "").split("|").map((x) => x.trim()).filter(Boolean).map((x) => {
       const [nome, cod] = x.split("=").map((y) => (y || "").trim());
       return { nome, cod: cod || o.codigo };
@@ -64,16 +81,39 @@
     return {
       id: String(o.codigo).trim(), idx, nome: (o.produto || "").trim(), cat: (o.categoria || "Outros").trim(),
       peso: (o.peso || "").trim(), desc: (o.descricao || "").trim(), preco, precoPromo, final: precoPromo || preco,
+      busca: norm([o.produto, o.categoria, o.descricao, o.codigo, o.peso, destNomes, opcoes.map((x) => x.nome + " " + x.cod).join(" ")].join(" ")),
       status: st, dest, opcoes, foto: (o.foto || "").trim(), mais18: /18/.test(o.aviso || ""),
-      busca: norm([o.produto, o.categoria, o.descricao, o.codigo, o.peso, opcoes.map((x) => x.nome + " " + x.cod).join(" ")].join(" ")),
+      nomeBusca: norm(o.produto),
     };
   }
 
-  async function carregarProdutos() {
-    const url = CFG.planilhaUrl ? CFG.planilhaUrl : "produtos.csv?v=" + Date.now();
-    const r = await fetch(url, { cache: "no-store" });
+  async function lerTabela() {
+    // 1) Planilha Google publicada (CSV)  2) produtos.xlsx  3) produtos.csv
+    if (CFG.planilhaUrl) {
+      const r = await fetch(CFG.planilhaUrl, { cache: "no-store" });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return parseCSV(await r.text());
+    }
+    if (window.XLSX) {
+      try {
+        const r = await fetch("produtos.xlsx?v=" + Date.now(), { cache: "no-store" });
+        if (r.ok) {
+          const wb = XLSX.read(await r.arrayBuffer(), { type: "array" });
+          const nome = wb.SheetNames.find((n) => norm(n) === "produtos") || wb.SheetNames[0];
+          const linhas = XLSX.utils.sheet_to_json(wb.Sheets[nome], { header: 1, defval: "", raw: true, blankrows: false })
+            .map((l) => l.map((x) => (x == null ? "" : String(x))))
+            .filter((l) => l.some((x) => x.trim() !== ""));
+          if (linhas.length > 1) return linhas;
+        }
+      } catch (e) { console.warn("produtos.xlsx não pôde ser lido, usando produtos.csv", e); }
+    }
+    const r = await fetch("produtos.csv?v=" + Date.now(), { cache: "no-store" });
     if (!r.ok) throw new Error("HTTP " + r.status);
-    const linhas = parseCSV(await r.text());
+    return parseCSV(await r.text());
+  }
+
+  async function carregarProdutos() {
+    const linhas = await lerTabela();
     const cab = linhas.shift().map((h) => norm(h).replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, ""));
     PRODUTOS = linhas.map((l, i) => {
       const o = {}; cab.forEach((h, j) => (o[h] = (l[j] ?? "").trim())); return montarProduto(o, i);
@@ -165,19 +205,20 @@
 
   /* ---------------- Vitrine ---------------- */
   let filtro = "inicio", busca = "", ordem = "rel";
-  const ROTULOS = { natal: "🎄 Natal", lancamento: "✨ Lançamentos", maisvendido: "❤ Mais vendidos", oferta: "🏷 Ofertas" };
 
   function selos(p) {
     const s = [];
     if (p.dest.has("oferta") && p.precoPromo) s.push(`<span class="selo selo--oferta">-${Math.round((1 - p.precoPromo / p.preco) * 100)}%</span>`);
     if (p.dest.has("lancamento")) s.push('<span class="selo selo--novo">Novidade</span>');
     if (p.dest.has("maisvendido")) s.push('<span class="selo selo--top">❤ Mais vendido</span>');
-    if (p.dest.has("natal") && filtro !== "natal" && s.length < 2) s.push('<span class="selo selo--natal">Natal</span>');
+    if (p.status === "consultar") s.push('<span class="selo selo--consultar">A consultar</span>');
+    if (p.dest.has(CAMPANHA) && filtro !== CAMPANHA && s.length < 2) s.push(`<span class="selo selo--natal">${esc(NOMES[CAMPANHA] || "")}</span>`);
     if (p.mais18) s.push('<span class="selo selo--18">+18</span>');
     return s.slice(0, 3).join("");
   }
   function dispHTML(p) {
-    if (p.status === "esgotado") return '<span class="disp disp--esgotado">Esgotado</span>';
+    if (p.status === "esgotado") return '<span class="disp disp--esgotado">Indisponível</span>';
+    if (p.status === "consultar") return '<span class="disp disp--consultar">A consultar · confirmamos no WhatsApp</span>';
     if (p.status === "ultimas") return '<span class="disp disp--ultimas">Últimas unidades</span>';
     return '<span class="disp disp--ok">Disponível</span>';
   }
@@ -196,7 +237,7 @@
     return `<article class="card ${p.status === "esgotado" ? "card--esgotado" : ""}" data-id="${esc(p.id)}">
       <button class="card__foto" data-abrir="${esc(p.id)}" aria-label="Ver ${esc(p.nome)}">
         <div class="selos">${selos(p)}</div>
-        ${p.status === "esgotado" ? '<div class="faixa-esgotado"><span>ESGOTADO</span></div>' : ""}
+        ${p.status === "esgotado" ? '<div class="faixa-esgotado"><span>INDISPONÍVEL</span></div>' : ""}
         ${imgHTML(p)}
       </button>
       <div class="card__info">
@@ -209,7 +250,7 @@
   }
   const ordenar = (lista) => {
     const l = lista.slice();
-    const pesoStatus = (p) => (p.status === "esgotado" ? 1 : 0);
+    const pesoStatus = (p) => (p.status === "esgotado" ? 2 : p.status === "consultar" ? 1 : 0);
     if (ordem === "menor") l.sort((a, b) => a.final - b.final);
     else if (ordem === "maior") l.sort((a, b) => b.final - a.final);
     else if (ordem === "az") l.sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
@@ -224,9 +265,10 @@
 
   function renderChips() {
     const chips = [["inicio", "Início"]];
-    ["natal", "lancamento", "maisvendido", "oferta"].forEach((d) => { if (comDestaque(d).length) chips.push([d, ROTULOS[d]]); });
+    const ordemDest = [CAMPANHA, "oferta", "lancamento", "maisvendido", ...DATAS.map((d) => d[0])];
+    [...new Set(ordemDest)].forEach((d) => { if (comDestaque(d).length) chips.push([d, ROTULOS[d] || d]); });
     categorias().filter((c) => norm(c) !== "natal").forEach((c) => chips.push(["cat:" + c, c]));
-    $("#chips").innerHTML = chips.map(([v, t]) => `<button class="chip ${v === "natal" ? "chip--natal" : ""} ${v === filtro ? "ativo" : ""}" data-filtro="${esc(v)}">${esc(t)}</button>`).join("");
+    $("#chips").innerHTML = chips.map(([v, t]) => `<button class="chip ${v === CAMPANHA ? "chip--natal" : ""} ${v === filtro ? "ativo" : ""}" data-filtro="${esc(v)}">${esc(t)}</button>`).join("");
   }
 
   function secao(id, titulo, sub, lista, { trilho = false, extra = "", ver = "" } = {}) {
@@ -240,19 +282,23 @@
   function renderVitrine() {
     const v = $("#vitrine");
     if (busca) {
-      const termos = norm(busca).split(/\s+/);
-      const res = ordenar(PRODUTOS.filter((p) => termos.every((t) => p.busca.includes(t))));
+      const res = buscar(busca);
       v.innerHTML = res.length
         ? secao("sec-busca", `Resultados para “${esc(busca)}”`, `${res.length} produto${res.length > 1 ? "s" : ""}`, res)
         : `<div class="vazio"><b>Nenhum produto encontrado</b>Tente outra palavra, como “trufa”, “caixa” ou “pistache”.</div>`;
       return;
     }
     if (filtro === "inicio") {
-      const natal = ordenar(PRODUTOS.filter((p) => norm(p.cat) === "natal"));
-      let html = secao("sec-natal", "🎄 Especial de Natal", `Panettones, latas e presentes que encantam · ${natal.length} produtos`, natal, { extra: "secao--natal" });
+      const camp = ordenar(comDestaque(CAMPANHA));
+      const titulo = CAMPANHA === "natal" ? "🎄 Especial de Natal" : "Especial " + (ROTULOS[CAMPANHA] || "");
+      const subt = CAMPANHA === "natal" ? "Panettones, latas e presentes que encantam" : "Presentes escolhidos para a data";
+      let html = secao("sec-natal", titulo, `${subt} · ${camp.length} produtos`, camp, { extra: "secao--natal" });
       html += secao("sec-ofertas", "🏷 Ofertas", "Preços especiais por tempo limitado", ordenar(comDestaque("oferta")), { trilho: true, ver: "oferta" });
       html += secao("sec-lanc", "✨ Lançamentos", "Acabaram de chegar no catálogo", ordenar(comDestaque("lancamento")), { trilho: true, ver: "lancamento" });
       html += secao("sec-top", "❤ Mais vendidos", "Os queridinhos dos nossos clientes", ordenar(comDestaque("maisvendido")), { trilho: true, ver: "maisvendido" });
+      DATAS.map((d) => d[0]).filter((d) => d !== CAMPANHA).forEach((d) => {
+        html += secao("sec-" + d, ROTULOS[d], "", ordenar(comDestaque(d)), { trilho: true, ver: d });
+      });
       categorias().filter((c) => norm(c) !== "natal").forEach((c, i) => {
         const l = ordenar(PRODUTOS.filter((p) => p.cat === c));
         html += secao("cat-" + i, esc(c), "", l);
@@ -272,6 +318,25 @@
     v.innerHTML = secao("sec-filtro", titulo, sub, lista) || `<div class="vazio"><b>Nada por aqui ainda</b>Volte em breve!</div>`;
   }
 
+  /* Busca: todos os itens que contêm TODAS as palavras digitadas (sem acento,
+     no nome, código, categoria, descrição, peso ou data comemorativa).
+     Aceita singular/plural ("trufas" acha "trufa"). */
+  function buscar(txt) {
+    const termos = norm(txt).replace(/[^a-z0-9%,.\s-]/g, " ").split(/\s+/).filter(Boolean);
+    if (!termos.length) return [];
+    const variantes = termos.map((t) => {
+      const v = [t];
+      if (t.length > 3 && /s$/.test(t)) v.push(t.slice(0, -1));
+      if (t.length > 4 && /es$/.test(t)) v.push(t.slice(0, -2));
+      if (t.length > 4 && /oes$|aes$/.test(t)) v.push(t.slice(0, -3) + "ao");
+      return v;
+    });
+    const res = PRODUTOS.filter((p) => variantes.every((v) => v.some((t) => p.busca.includes(t))));
+    if (ordem !== "rel") return ordenar(res);
+    const pont = (p) => (p.id === termos[0] ? -3 : 0) + (variantes.every((v) => v.some((t) => p.nomeBusca.includes(t))) ? -2 : 0) + (p.nomeBusca.startsWith(termos[0]) ? -1 : 0) + (p.status === "esgotado" ? 5 : 0);
+    return res.sort((a, b) => pont(a) - pont(b) || a.idx - b.idx);
+  }
+
   function setFiltro(f, rolar = true) {
     filtro = f; busca = ""; $("#busca").value = "";
     renderChips(); renderVitrine();
@@ -285,6 +350,7 @@
     let qtd = 1;
     const ops = p.opcoes;
     const esg = p.status === "esgotado";
+    const consulta = p.status === "consultar" ? '<div class="aviso18" style="background:#fff6e0;border-color:#f0d58a;color:#7a5200">💬 Produto <b>a consultar</b>: você pode incluir no pedido e a vendedora confirma a disponibilidade pelo WhatsApp.</div>' : "";
     $("#modalConteudo").innerHTML = `<div class="det">
       <div class="det__foto"><div class="selos">${selos(p)}</div>${imgHTML(p)}</div>
       <div class="det__info">
@@ -294,6 +360,7 @@
         ${dispHTML(p)}
         <p class="det__desc">${esc(p.desc)}</p>
         ${ops.length > 1 ? `<div><div class="det__meta" style="margin-bottom:6px">Escolha a opção:</div><div class="opcoes">${ops.map((o, i) => `<label><input type="radio" name="op" value="${esc(o.nome)}" data-cod="${esc(o.cod)}" ${i === 0 ? "checked" : ""}><span>${esc(o.nome)}</span></label>`).join("")}</div></div>` : ""}
+        ${consulta}
         ${p.mais18 ? '<div class="aviso18">🔞 Contém álcool. Venda proibida para menores de 18 anos.</div>' : ""}
         <div class="det__preco">${p.precoPromo ? `<s>${brl(p.preco)}</s>` : ""}<strong>${brl(p.final)}</strong></div>
         <div class="det__acoes">
@@ -335,7 +402,7 @@
   /* ---------------- Avise-me ---------------- */
   function aviseMe(id) {
     const p = MAPA.get(id); const v = (CFG.vendedoras || [])[0]; if (!p || !v) return;
-    const msg = `Olá, ${v.nome}! 🍫 Tenho interesse no produto *${p.nome}*${p.peso ? " (" + p.peso + ")" : ""} – cód. ${p.id}, que está esgotado no site. Pode me avisar quando chegar?`;
+    const msg = `Olá, ${v.nome}! 🍫 Tenho interesse no produto *${p.nome}*${p.peso ? " (" + p.peso + ")" : ""} – cód. ${p.id}, que está indisponível no site. Pode me avisar quando chegar?`;
     window.open(`https://wa.me/${v.whatsapp}?text=${encodeURIComponent(msg)}`, "_blank");
   }
 
@@ -379,7 +446,7 @@
       }
       corpo.innerHTML = itensHTML();
       rod.innerHTML = `<div class="linha"><span>${qtd} ${qtd === 1 ? "item" : "itens"}</span><span>${brl(sub)}</span></div>
-        <div class="linha" style="color:var(--suave);font-size:.8rem"><span>Entrega grátis no Retiro · ou retire com a gente</span></div>
+        <div class="linha" style="color:var(--suave);font-size:.8rem"><span>Entrega grátis no bairro do Retiro · ou retire com a gente</span></div>
         <div class="linha linha--total"><span>Subtotal</span><strong>${brl(sub)}</strong></div>
         <button class="btn btn--ouro btn--bloco" id="irCheckout">Finalizar pedido →</button>`;
       $("#irCheckout").onclick = () => { etapa = "checkout"; renderGaveta(); };
@@ -402,7 +469,7 @@
       </fieldset>
       <fieldset><legend>Como prefere receber?</legend>
         <div class="opcoes-card">
-          <label><input type="radio" name="receb" value="retiro" ${c.receb === "retiro" || !c.receb ? "checked" : ""}><span>Entrega no ${esc(gratis.join(" / "))}<small>Bairro com entrega gratuita</small></span><span class="tag">GRÁTIS</span></label>
+          <label><input type="radio" name="receb" value="retiro" ${c.receb === "retiro" || !c.receb ? "checked" : ""}><span>Entrega no bairro do ${esc(gratis.join(" / "))}<small>Entrega grátis no bairro do ${esc(gratis.join(" / "))}</small></span><span class="tag">GRÁTIS</span></label>
           <label><input type="radio" name="receb" value="outro" ${c.receb === "outro" ? "checked" : ""}><span>Entrega em outro bairro<small>${taxa != null ? "Taxa de " + brl(Number(taxa)) : esc(CFG.entrega?.textoTaxa || "Taxa a combinar")}</small></span><span class="tag" style="color:var(--laranja)">${taxa != null ? brl(Number(taxa)) : "A COMBINAR"}</span></label>
           <label><input type="radio" name="receb" value="retirada" ${c.receb === "retirada" ? "checked" : ""}><span>Vou retirar<small>${esc(CFG.retirada?.texto || "Combine o local pelo WhatsApp")}</small></span><span class="tag">GRÁTIS</span></label>
         </div>
@@ -477,18 +544,19 @@
     const itens = carrinho.map((i) => {
       const p = MAPA.get(i.id); if (!p) return null;
       const op = p.opcoes.find((o) => o.nome === i.opcao);
-      return { qtd: i.qtd, nome: p.nome, opcao: p.opcoes.length > 1 ? i.opcao : "", peso: p.peso, cod: op ? op.cod : p.id, unit: p.final, total: round2(p.final * i.qtd) };
+      return { consultar: p.status === "consultar", qtd: i.qtd, nome: p.nome, opcao: p.opcoes.length > 1 ? i.opcao : "", peso: p.peso, cod: op ? op.cod : p.id, unit: p.final, total: round2(p.final * i.qtd) };
     }).filter(Boolean);
 
-    const receb = r === "retirada" ? "🏠 Retirada com a vendedora" : r === "retiro" ? `🚚 Entrega no ${gratis[0]} (grátis)` : `🚚 Entrega em ${dados.bairro} (${fee === null ? "taxa a combinar" : "taxa " + brl(fee)})`;
+    const receb = r === "retirada" ? "🏠 Retirada com a vendedora" : r === "retiro" ? `🚚 Entrega grátis no bairro do ${gratis[0]}` : `🚚 Entrega em ${dados.bairro} (${fee === null ? "taxa a combinar" : "taxa " + brl(fee)})`;
     const L = [];
     L.push(`🍫 *NOVO PEDIDO – ${CFG.nome}*`);
     L.push(`Pedido nº *${numero}*`);
     L.push("━━━━━━━━━━━━━━");
     itens.forEach((it) => {
       L.push(`*${it.qtd}x* ${it.nome}${it.opcao ? " – " + it.opcao : ""}${it.peso ? " (" + it.peso + ")" : ""}`);
-      L.push(`      cód. ${it.cod} · ${brl(it.unit)} un. = *${brl(it.total)}*`);
+      L.push(`      cód. ${it.cod} · ${brl(it.unit)} un. = *${brl(it.total)}*${it.consultar ? " _(a consultar)_" : ""}`);
     });
+    if (itens.some((it) => it.consultar)) L.push("⚠ Itens marcados _(a consultar)_: por favor, confirme a disponibilidade.");
     L.push("━━━━━━━━━━━━━━");
     L.push(`Subtotal: ${brl(sub)}`);
     L.push(`Entrega: ${fee === null ? "a combinar" : fee === 0 ? "grátis" : brl(fee)}`);
@@ -619,10 +687,15 @@
   let tb;
   $("#busca").addEventListener("input", (e) => {
     clearTimeout(tb);
-    tb = setTimeout(() => { busca = e.target.value.trim(); if (busca) { $$(".chip").forEach((c) => c.classList.remove("ativo")); } else renderChips(); renderVitrine(); }, 180);
+    tb = setTimeout(() => {
+      busca = e.target.value.trim();
+      if (busca) { $$(".chip").forEach((c) => c.classList.remove("ativo")); } else renderChips();
+      renderVitrine();
+      const cat = $("#catalogo"); if (busca && cat.getBoundingClientRect().top > 120) cat.scrollIntoView({ behavior: "smooth" });
+    }, 120);
   });
   $("#ordenar").addEventListener("change", (e) => { ordem = e.target.value; renderVitrine(); });
-  $$('a[href="#sec-natal"]').forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); setFiltro("natal"); }));
+  $$('a[href="#sec-natal"]').forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); setFiltro(CAMPANHA); }));
 
   /* ---------------- Início ---------------- */
   function preencherLoja() {

@@ -5,7 +5,13 @@
 window.LOJA = {
   nome: "Cacau Show Pojuca",
   subtitulo: "Revendedora Autorizada",
-  ciclo: "Ciclo 15 · até 31/12",
+  ciclo: "até 31/12",
+
+  /* Campanha em destaque no início do site. Use uma destas:
+     natal, anonovo, pascoa, diadamulher, diadasmaes, diadosnamorados, festajunina,
+     diadospais, diadosavos, diadochocolate, diadascriancas, diadosprofessores,
+     halloween, blackfriday */
+  campanhaAtual: "natal",
 
   /* Valor somado ao preço da loja Cacau Show em CADA produto (R$):
      - preço da loja a partir de R$ 20,00  -> soma R$ 3,00 (acrescimo)
@@ -16,7 +22,8 @@ window.LOJA = {
   valorLimite: 20.00,
 
   /* Tabela de produtos:
-     - Deixe vazio ("") para usar o arquivo produtos.csv que está junto do site.
+     - Deixe vazio ("") para usar a planilha produtos.xlsx que está junto do site
+       (se ela não existir, o site usa produtos.csv).
      - Ou cole aqui o link da Planilha Google publicada como CSV
        (Arquivo > Compartilhar > Publicar na Web > CSV). Assim, basta editar a
        planilha que o site atualiza sozinho, sem publicar de novo. */
@@ -25,7 +32,7 @@ window.LOJA = {
   /* Vendedoras que recebem o pedido no WhatsApp (DDI 55 + DDD + número, só dígitos) */
   vendedoras: [
     { nome: "Taise", whatsapp: "5571996342508" },
-    { nome: "Jade (Jadeilza)", whatsapp: "5571999537602" }
+    { nome: "Jade", whatsapp: "5571999537602" }
   ],
 
   /* Cópia de cada pedido por e-mail (via FormSubmit — veja o LEIA-ME para ativar) */
