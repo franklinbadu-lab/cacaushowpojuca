@@ -149,6 +149,8 @@
       else if (Object.keys(c2).length) c = { webhookpedidos: c2.webhookpedidos || "" };
     }
     if (ehScript(c.webhookpedidos)) CFG.webhookPedidos = c.webhookpedidos;
+    const em = String(c.emailpedidos || "").split(/[,;\s]+/).find((x) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x));
+    if (em) CFG.emailPedidos = em;
   }
 
   async function carregarProdutos() {

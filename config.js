@@ -34,7 +34,7 @@ window.LOJA = {
   ],
 
   /* Cópia de cada pedido por e-mail (via FormSubmit — veja o LEIA-ME para ativar) */
-  emailPedidos: "taisesnts@gmail.com",
+  emailPedidos: "fran_badu@hotmail.com",
 
   /* Opcional: link do Google Apps Script que grava os pedidos numa planilha
      e envia o e-mail (veja google-apps-script.gs). Se preenchido, substitui o FormSubmit. */

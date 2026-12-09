@@ -16,10 +16,28 @@
  *  - a coluna "estoque" da aba Produtos diminui a quantidade comprada;
  *  - quando chega a 0, o site mostra o produto como INDISPONÍVEL sozinho;
  *  - o pedido é registrado na aba "Pedidos" (criada automaticamente);
- *  - um e-mail com o pedido é enviado para os endereços abaixo.
+ *  - um e-mail com o pedido é enviado para o(s) endereço(s) da aba Config, célula B4
+ *    (emailPedidos; vários separados por vírgula). Para trocar o e-mail, mude só a B4.
  * Pedido cancelado? Some a quantidade de volta na coluna estoque.
  */
-const EMAILS = ["taisesnts@gmail.com"]; // adicione mais e-mails separados por vírgula
+const EMAILS_PADRAO = ["fran_badu@hotmail.com"]; // usado só se a célula B4 da aba Config estiver vazia
+
+// Lê o(s) e-mail(s) da aba Config (linha com "emailPedidos" na coluna A).
+function emailsDestino(planilha) {
+  try {
+    const cfg = planilha.getSheetByName("Config");
+    if (cfg) {
+      const linhas = cfg.getDataRange().getValues();
+      for (const l of linhas) {
+        if (String(l[0]).trim().toLowerCase() === "emailpedidos") {
+          const lista = String(l[1] || "").split(/[,;\s]+/).filter((x) => /@/.test(x));
+          if (lista.length) return lista;
+        }
+      }
+    }
+  } catch (err) {}
+  return EMAILS_PADRAO;
+}
 const ABA_PRODUTOS = "Produtos";
 
 function doPost(e) {
@@ -75,7 +93,7 @@ function doPost(e) {
     // 4) E-mail
     try {
       MailApp.sendEmail({
-        to: EMAILS.join(","),
+        to: emailsDestino(planilha).join(","),
         subject: `🍫 Novo pedido ${p.numero} – ${p.nome} – R$ ${Number(p.total).toFixed(2).replace(".", ",")}`,
         body: String(p.mensagem || itens).replace(/\*/g, "") + (baixas.length ? "\n\nEstoque:\n" + baixas.join("\n") : "")
       });
