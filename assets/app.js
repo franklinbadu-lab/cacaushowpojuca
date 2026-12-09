@@ -287,7 +287,10 @@
   }
 
   /* ---------------- Vitrine ---------------- */
-  let filtro = "inicio", busca = "", ordem = "rel";
+  let filtro = "inicio", busca = "", ordem = "rel", soDisp = false;
+  // "Só disponíveis": esconde produtos indisponíveis e a consultar
+  const dispOk = (p) => p.status === "disponivel" || p.status === "ultimas";
+  const vis = (l) => (soDisp ? l.filter(dispOk) : l);
 
   function selos(p) {
     const s = [];
@@ -334,7 +337,7 @@
     </article>`;
   }
   const ordenar = (lista) => {
-    const l = lista.slice();
+    const l = vis(lista);
     const pesoStatus = (p) => (p.status === "esgotado" ? 2 : p.status === "consultar" ? 1 : 0);
     if (ordem === "menor") l.sort((a, b) => a.final - b.final);
     else if (ordem === "maior") l.sort((a, b) => b.final - a.final);
@@ -351,8 +354,10 @@
   function renderChips() {
     const chips = [["inicio", "Início"]];
     const ordemDest = [CAMPANHA, "oferta", "lancamento", "maisvendido", ...DATAS.map((d) => d[0])];
-    [...new Set(ordemDest)].forEach((d) => { if (comDestaque(d).length) chips.push([d, ROTULOS[d] || d]); });
-    categorias().filter((c) => norm(c) !== "natal").forEach((c) => chips.push(["cat:" + c, c]));
+    [...new Set(ordemDest)].forEach((d) => { if (vis(comDestaque(d)).length || d === filtro) chips.push([d, ROTULOS[d] || d]); });
+    categorias().filter((c) => norm(c) !== "natal").forEach((c) => { if (vis(PRODUTOS.filter((p) => p.cat === c)).length || "cat:" + c === filtro) chips.push(["cat:" + c, c]); });
+    const bd = $("#soDisp");
+    if (bd) { bd.setAttribute("aria-pressed", soDisp ? "true" : "false"); bd.classList.toggle("ativo", soDisp); bd.querySelector("small").textContent = PRODUTOS.filter(dispOk).length; }
     $("#chips").innerHTML = chips.map(([v, t]) => `<button class="chip ${v === CAMPANHA ? "chip--natal" : ""} ${v === filtro ? "ativo" : ""}" data-filtro="${esc(v)}">${esc(t)}</button>`).join("");
   }
 
@@ -370,7 +375,7 @@
       const res = buscar(busca);
       v.innerHTML = res.length
         ? secao("sec-busca", `Resultados para “${esc(busca)}”`, `${res.length} produto${res.length > 1 ? "s" : ""}`, res)
-        : `<div class="vazio"><b>Nenhum produto encontrado</b>Tente outra palavra, como “trufa”, “caixa” ou “pistache”.</div>`;
+        : `<div class="vazio"><b>Nenhum produto encontrado</b>${soDisp ? "Nenhum item disponível com essa palavra. Desmarque “Só disponíveis” para ver todos." : "Tente outra palavra, como “trufa”, “caixa” ou “pistache”."}</div>`;
       return;
     }
     if (filtro === "inicio") {
@@ -400,7 +405,7 @@
     else { lista = comDestaque(filtro); titulo = ROTULOS[filtro] || "Produtos"; }
     lista = ordenar(lista);
     sub = `${lista.length} produto${lista.length !== 1 ? "s" : ""}`;
-    v.innerHTML = secao("sec-filtro", titulo, sub, lista) || `<div class="vazio"><b>Nada por aqui ainda</b>Volte em breve!</div>`;
+    v.innerHTML = secao("sec-filtro", titulo, sub, lista) || (soDisp ? `<div class="vazio"><b>Nenhum produto disponível aqui agora</b>Desmarque “Só disponíveis” para ver todos os produtos desta seção.</div>` : `<div class="vazio"><b>Nada por aqui ainda</b>Volte em breve!</div>`);
   }
 
   /* Busca: todos os itens que contêm TODAS as palavras digitadas (sem acento,
@@ -416,7 +421,7 @@
       if (t.length > 4 && /oes$|aes$/.test(t)) v.push(t.slice(0, -3) + "ao");
       return v;
     });
-    const res = PRODUTOS.filter((p) => variantes.every((v) => v.some((t) => p.busca.includes(t))));
+    const res = vis(PRODUTOS.filter((p) => variantes.every((v) => v.some((t) => p.busca.includes(t)))));
     if (ordem !== "rel") return ordenar(res);
     const pont = (p) => (p.id === termos[0] ? -3 : 0) + (variantes.every((v) => v.some((t) => p.nomeBusca.includes(t))) ? -2 : 0) + (p.nomeBusca.startsWith(termos[0]) ? -1 : 0) + (p.status === "esgotado" ? 5 : 0);
     return res.sort((a, b) => pont(a) - pont(b) || a.idx - b.idx);
@@ -786,12 +791,16 @@
     clearTimeout(tb);
     tb = setTimeout(() => {
       busca = e.target.value.trim();
-      if (busca) { $$(".chip").forEach((c) => c.classList.remove("ativo")); } else renderChips();
+      if (busca) { $$("#chips .chip").forEach((c) => c.classList.remove("ativo")); } else renderChips();
       renderVitrine();
       const cat = $("#catalogo"); if (busca && cat.getBoundingClientRect().top > 120) cat.scrollIntoView({ behavior: "smooth" });
     }, 120);
   });
   $("#ordenar").addEventListener("change", (e) => { ordem = e.target.value; renderVitrine(); });
+  // texto curto na busca em telas estreitas (evita palavra cortada)
+  const phBusca = () => { const i = $("#busca"); i.placeholder = matchMedia("(max-width:560px)").matches ? "Buscar produto…" : "Buscar produto, código ou data: trufa, panettone, páscoa…"; };
+  phBusca(); addEventListener("resize", phBusca);
+  $("#soDisp").addEventListener("click", () => { soDisp = !soDisp; renderChips(); renderVitrine(); });
   $$('a[href="#sec-natal"]').forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); setFiltro(CAMPANHA); }));
 
   /* ---------------- Início ---------------- */

@@ -86,6 +86,10 @@ Os preços do site = **preço da loja Cacau Show + acréscimo**: **R$ 3,00** par
 - **A consultar**: o produto aparece com o selo amarelo **A CONSULTAR**. O cliente pode colocar no pedido, e a mensagem do WhatsApp chega com o item marcado *(a consultar)* para você confirmar.
 - **Indisponível**: o produto continua no site com a faixa **INDISPONÍVEL** e o botão **"Avise-me"**, que manda uma mensagem no WhatsApp da Taise pedindo aviso quando chegar.
 
+### Botão "Só disponíveis"
+
+Ao lado das categorias, o cliente pode marcar **Só disponíveis**. O site passa a mostrar só os produtos com estoque, prontos para entrega, e esconde os "A consultar" e os "Indisponível". O número no botão é quantos produtos estão disponíveis agora. Categorias sem nenhum produto disponível somem enquanto o botão está marcado. Clicando de novo, volta a mostrar tudo.
+
 ### Datas comemorativas
 
 Cada data marcada em **destaque** vira um botão de filtro e uma seção no site, e também entra na busca (quem digitar "páscoa" acha os produtos de Páscoa). A data que aparece em primeiro lugar, no início do site, é `campanhaAtual` no `config.js`. Hoje está `"natal"`. Depois do Natal, troque por `"anonovo"`, `"pascoa"`, `"diadasmaes"` etc.
