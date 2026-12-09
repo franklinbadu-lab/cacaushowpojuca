@@ -125,6 +125,20 @@
     return parseCSV(await r.text());
   }
 
+  /* Aba "Config" da Planilha Google: permite ligar o script de estoque sem mexer no site */
+  async function carregarConfigPlanilha() {
+    const m = String(CFG.planilhaUrl || "").match(/docs\.google\.com\/spreadsheets\/d\/([\w-]{20,})/);
+    if (!m) return;
+    try {
+      const r = await fetch(`https://docs.google.com/spreadsheets/d/${m[1]}/gviz/tq?tqx=out:csv&headers=1&sheet=Config&_=${Date.now()}`, { cache: "no-store" });
+      if (!r.ok) return;
+      parseCSV(await r.text()).forEach(([k, v]) => {
+        k = norm(k); v = String(v || "").trim();
+        if (k === "webhookpedidos" && /^https:\/\/script\.google(usercontent)?\.com\//.test(v)) CFG.webhookPedidos = v;
+      });
+    } catch (_) {}
+  }
+
   async function carregarProdutos() {
     const linhas = await lerTabela();
     const cab = linhas.shift().map((h) => norm(h).replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, ""));
@@ -753,6 +767,7 @@
 
   async function iniciar() {
     preencherLoja(); capa();
+    carregarConfigPlanilha();
     try { await carregarProdutos(); }
     catch (err) {
       $("#vitrine").innerHTML = `<div class="vazio"><b>Não foi possível carregar os produtos</b>Verifique sua conexão e tente novamente.<br><br><button class="btn btn--escuro" onclick="location.reload()">Tentar de novo</button></div>`;

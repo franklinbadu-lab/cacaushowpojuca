@@ -102,13 +102,13 @@ Na planilha, a coluna **estoque** tem a quantidade de cada produto que está com
 ### Instalar a baixa automática (uma vez só, uns 5 minutos)
 
 1. Abra a Planilha Google dos produtos → menu **Extensões → Apps Script**.
-2. Apague o que estiver lá, cole **todo** o conteúdo do arquivo `google-apps-script.gs` e clique em **Salvar** (ícone de disquete).
+2. Apague o que estiver lá, cole **todo** o código do documento **"Script de estoque - copiar e colar"** (no seu Google Drive; é o mesmo arquivo `google-apps-script.gs`) e clique em **Salvar** (ícone de disquete).
 3. Clique em **Implantar → Nova implantação** → na engrenagem, escolha **App da Web**.
    - *Executar como:* **Eu**
    - *Quem pode acessar:* **Qualquer pessoa**
 4. Clique em **Implantar** e autorize com sua conta Google. Se aparecer "O Google não verificou este app", clique em **Avançado → Acessar (não seguro)**. O script é seu e só mexe nesta planilha.
 5. Copie o **URL do app da Web** (termina em `/exec`). Abra esse link no navegador: deve aparecer **"Funcionando ✓"**.
-6. Mande esse link para o Claude ligar ao site, ou cole você mesmo no `config.js`, em `webhookPedidos: "..."`, e envie ao GitHub.
+6. Na planilha, abra a aba **Config** e cole esse link na célula **B2** (ao lado de `webhookPedidos`). Pronto: não precisa mexer no site nem no GitHub.
 
 Depois disso, cada pedido também fica registrado na aba **Pedidos** (com a baixa feita) e chega por e-mail.
 

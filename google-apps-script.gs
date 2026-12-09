@@ -8,8 +8,9 @@
  *      Executar como: Eu   |   Quem pode acessar: Qualquer pessoa
  * 4. Clique em Implantar, autorize com sua conta Google
  *    (se aparecer "O Google não verificou este app": Avançado > Acessar ... (não seguro)).
- * 5. Copie o "URL do app da Web" (termina em /exec) e cole no config.js, em
- *      webhookPedidos: "COLE_AQUI"
+ * 5. Copie o "URL do app da Web" (termina em /exec) e cole na aba "Config" da
+ *    planilha, na célula B2 (ao lado de webhookPedidos). Pronto: o site passa a
+ *    baixar o estoque sozinho a cada pedido.
  *
  * O que acontece em cada pedido enviado pelo site:
  *  - a coluna "estoque" da aba Produtos diminui a quantidade comprada;
