@@ -118,6 +118,13 @@ Depois disso, cada pedido também fica registrado na aba **Pedidos** (com a baix
 
 O site lê a planilha cujo link está no arquivo `config.js` (`planilhaUrl`). Para trocar sem mexer no site, cole o link da planilha nova na célula **B3** (`planilhaUrl`) da aba **Config** da planilha atual. A planilha nova precisa estar em **Compartilhar → "Qualquer pessoa com o link" → Leitor**, e o link do script dela vai na **B2** da aba Config dela.
 
+### Produto com cores e estoque por cor (ex.: Caneca Ursinhos Carinhosos)
+
+Na linha principal, a coluna **opcoes** liga cada cor a uma linha: `Amarela=EST-CANECA|Azul=EST-CANECA-AZUL|Rosa=EST-CANECA-ROSA`. Cada cor tem a sua linha com a sua quantidade na coluna **estoque**. As linhas das outras cores **não aparecem sozinhas** no site: viram opções da caneca.
+- Cor com estoque **0**: aparece riscada como **indisponível** e não pode ser escolhida.
+- Chegou caneca Azul: ponha a quantidade na linha **EST-CANECA-AZUL** (status **Disponível**).
+- Cada pedido baixa o estoque da cor escolhida.
+
 ## 5) Fotos
 
 Veja `fotos/COMO-COLOCAR-AS-FOTOS.txt`. Resumo: salve a imagem com o **código do produto** como nome (`1002633.jpg`), de preferência quadrada e com fundo claro. Enquanto não houver foto, o site mostra uma ilustração elegante.
