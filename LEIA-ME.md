@@ -35,7 +35,7 @@ Em 1 ou 2 minutos o site estará atualizado. Se ainda aparecer a versão antiga,
 
 ## 2) Ativar o e-mail de pedidos (uma vez só)
 
-No **primeiro pedido** feito no site, o serviço FormSubmit envia um e-mail de **ativação** para `fran_badu@hotmail.com`. Abra e clique em **Activate Form**. A partir daí, todo pedido chega também por e-mail. Se não encontrar a mensagem, procure no Spam.
+No **primeiro pedido** feito no site, o serviço FormSubmit envia um e-mail de **ativação** para `taisesnts@gmail.com`. Abra e clique em **Activate Form**. A partir daí, todo pedido chega também por e-mail. Se não encontrar a mensagem, procure no Spam.
 
 *Opcional, para guardar os pedidos numa planilha:* siga as instruções no topo do arquivo `google-apps-script.gs`.
 
