@@ -179,6 +179,7 @@ a{color:inherit}
 .opcoes input{position:absolute;opacity:0}
 .opcoes span{display:inline-block;padding:8px 14px;border-radius:999px;border:1px solid var(--creme3);font-size:.86rem;cursor:pointer}
 .opcoes input:checked+span{border-color:var(--c800);background:var(--c800);color:var(--ouro3)}
+.opcoes .op--off span{opacity:.55;text-decoration:line-through;cursor:not-allowed;background:#f4f1ec}
 .opcoes input:focus-visible+span{outline:2px solid var(--ouro)}
 .det__acoes{display:flex;gap:10px;align-items:center;margin-top:6px}
 .det__acoes .btn{flex:1}

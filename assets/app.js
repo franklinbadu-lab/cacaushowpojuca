@@ -155,9 +155,29 @@
     const linhas = await lerTabela();
     const cab = linhas.shift().map((h) => norm(h).replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, ""));
     MAPA.clear();
-    PRODUTOS = linhas.map((l, i) => {
+    const todos = linhas.map((l, i) => {
       const o = {}; cab.forEach((h, j) => (o[h] = (l[j] ?? "").trim())); return montarProduto(o, i);
-    }).filter((p) => p && p.status !== "oculto");
+    }).filter(Boolean);
+    // Opções com estoque próprio: "Amarela=COD1|Azul=COD2", onde COD2 é outra linha da planilha
+    // (com sua coluna estoque). Essas linhas não aparecem sozinhas: viram opções do produto principal.
+    const porId = new Map(todos.map((p) => [p.id, p]));
+    const filhos = new Set();
+    todos.forEach((p) => {
+      if (p.opcoes.length < 2) return;
+      const linhas = p.opcoes.map((o) => porId.get(o.cod));
+      if (!linhas.some((r) => r && r !== p && r.estoque !== null)) return;
+      p.opEstoque = true;
+      p.opcoes.forEach((o, i) => {
+        const r = linhas[i];
+        if (r && r !== p) filhos.add(r.id);
+        o.estoque = r ? r.estoque : null;
+        o.esgotado = r ? r.status === "esgotado" : false;
+      });
+      const temLivre = p.opcoes.some((o) => !o.esgotado && (o.estoque === null || o.estoque > 0));
+      p.estoque = p.opcoes.every((o) => o.estoque !== null) ? p.opcoes.reduce((t, o) => t + (o.esgotado ? 0 : o.estoque), 0) : null;
+      if (p.status !== "oculto") p.status = temLivre ? (p.status === "consultar" && p.estoque === null ? "consultar" : "disponivel") : "esgotado";
+    });
+    PRODUTOS = todos.filter((p) => p.status !== "oculto" && !filhos.has(p.id));
     PRODUTOS.forEach((p) => MAPA.set(p.id, p));
   }
 
@@ -209,17 +229,32 @@
   const chaveItem = (id, op) => id + (op ? "::" + op : "");
   function limparInvalidos() {
     carrinho = carrinho.filter((i) => { const p = MAPA.get(i.id); return p && p.status !== "esgotado"; });
-    carrinho.forEach((i) => { const p = MAPA.get(i.id); const outros = qtdNoCarrinho(i.id) - i.qtd; i.qtd = Math.max(0, Math.min(i.qtd, limite(p) - outros)); });
+    carrinho.forEach((i) => { const p = MAPA.get(i.id); const outros = usadoItem(p, i.opcao) - i.qtd; i.qtd = Math.max(0, Math.min(i.qtd, limiteItem(p, i.opcao) - outros)); });
     carrinho = carrinho.filter((i) => i.qtd > 0);
     salvar();
   }
   const limite = (p) => (p.estoque === null ? Infinity : p.estoque);
   function qtdNoCarrinho(id) { return carrinho.filter((i) => i.id === id).reduce((s, i) => s + i.qtd, 0); }
+  // Limite de um item (produto, ou cor com estoque próprio) e quanto dele já está no carrinho
+  const opDe = (p, opcao) => (p && p.opEstoque ? p.opcoes.find((o) => o.nome === opcao) : null);
+  function limiteItem(p, opcao) {
+    const o = opDe(p, opcao);
+    if (!o) return limite(p);
+    if (o.esgotado) return 0;
+    return o.estoque === null ? Infinity : o.estoque;
+  }
+  function usadoItem(p, opcao) {
+    return opDe(p, opcao) ? carrinho.filter((i) => i.id === p.id && i.opcao === opcao).reduce((s, i) => s + i.qtd, 0) : qtdNoCarrinho(p.id);
+  }
+  function msgLimite(p, opcao) {
+    const n = limiteItem(p, opcao), nome = p.nome + (opDe(p, opcao) ? " (" + opcao + ")" : "");
+    return n <= 0 ? `${nome} está indisponível` : `Temos só ${n} ${n === 1 ? "unidade" : "unidades"} de ${nome}`;
+  }
   function adicionar(id, qtd = 1, opcao = "") {
     const p = MAPA.get(id); if (!p || p.status === "esgotado") return;
-    const livre = limite(p) - qtdNoCarrinho(id);
-    if (livre <= 0) { toast(`Temos só ${p.estoque} ${p.estoque === 1 ? "unidade" : "unidades"} de ${p.nome}`); return; }
-    if (qtd > livre) { toast(`Temos só ${p.estoque} ${p.estoque === 1 ? "unidade" : "unidades"}: ajustamos a quantidade`); qtd = livre; }
+    const livre = limiteItem(p, opcao) - usadoItem(p, opcao);
+    if (livre <= 0) { toast(msgLimite(p, opcao)); return; }
+    if (qtd > livre) { toast(msgLimite(p, opcao) + ": ajustamos a quantidade"); qtd = livre; }
     const k = chaveItem(id, opcao);
     const it = carrinho.find((i) => i.k === k);
     if (it) it.qtd += qtd; else carrinho.push({ k, id, opcao, qtd });
@@ -229,7 +264,7 @@
   function mudarQtd(k, delta) {
     const it = carrinho.find((i) => i.k === k); if (!it) return;
     const p = MAPA.get(it.id);
-    if (delta > 0 && p && qtdNoCarrinho(it.id) + delta > limite(p)) { toast(`Temos só ${p.estoque} ${p.estoque === 1 ? "unidade" : "unidades"} de ${p.nome}`); return; }
+    if (delta > 0 && p && usadoItem(p, it.opcao) + delta > limiteItem(p, it.opcao)) { toast(msgLimite(p, it.opcao)); return; }
     it.qtd += delta;
     if (it.qtd <= 0) carrinho = carrinho.filter((i) => i.k !== k);
     salvar(); atualizarCarrinhoUI();
@@ -400,16 +435,17 @@
     let qtd = 1;
     const ops = p.opcoes;
     const esg = p.status === "esgotado";
+    const op1 = (ops.find((o) => !p.opEstoque || limiteItem(p, o.nome) > 0) || ops[0] || {}).nome || "";
     const consulta = p.status === "consultar" ? '<div class="aviso18" style="background:#fff6e0;border-color:#f0d58a;color:#7a5200">💬 Produto <b>a consultar</b>: você pode incluir no pedido e a vendedora confirma a disponibilidade pelo WhatsApp.</div>' : "";
     $("#modalConteudo").innerHTML = `<div class="det">
       <div class="det__foto"><div class="selos">${selos(p)}</div>${imgHTML(p)}</div>
       <div class="det__info">
         <span class="det__cat">${esc(p.cat)}</span>
         <h2 id="modalTitulo">${esc(p.nome)}</h2>
-        <span class="det__meta">${p.peso ? esc(p.peso) + " · " : ""}Cód. <span id="detCod">${esc(ops[0]?.cod || p.id)}</span></span>
+        <span class="det__meta">${p.peso ? esc(p.peso) + " · " : ""}Cód. <span id="detCod">${esc((ops.find((o) => o.nome === op1) || ops[0])?.cod || p.id)}</span></span>
         ${dispHTML(p)}
         <p class="det__desc">${esc(p.desc)}</p>
-        ${ops.length > 1 ? `<div><div class="det__meta" style="margin-bottom:6px">Escolha a opção:</div><div class="opcoes">${ops.map((o, i) => `<label><input type="radio" name="op" value="${esc(o.nome)}" data-cod="${esc(o.cod)}" ${i === 0 ? "checked" : ""}><span>${esc(o.nome)}</span></label>`).join("")}</div></div>` : ""}
+        ${ops.length > 1 ? `<div><div class="det__meta" style="margin-bottom:6px">Escolha a opção:</div><div class="opcoes">${ops.map((o) => { const off = p.opEstoque && limiteItem(p, o.nome) <= 0; return `<label class="${off ? "op--off" : ""}"><input type="radio" name="op" value="${esc(o.nome)}" data-cod="${esc(o.cod)}" ${o.nome === op1 ? "checked" : ""} ${off ? "disabled" : ""}><span>${esc(o.nome)}${off ? " · indisponível" : ""}</span></label>`; }).join("")}</div></div>` : ""}
         ${consulta}
         ${p.mais18 ? '<div class="aviso18">🔞 Contém álcool. Venda proibida para menores de 18 anos.</div>' : ""}
         <div class="det__preco">${p.precoPromo ? `<s>${brl(p.preco)}</s>` : ""}<strong>${brl(p.final)}</strong></div>
@@ -426,14 +462,15 @@
     const up = () => { $("#dQtd").textContent = qtd; $("#dTotal").textContent = brl(p.final * qtd); };
     if (!esg) {
       $("#dMenos").onclick = () => { if (qtd > 1) { qtd--; up(); } };
-      $("#dMais").onclick = () => { if (qtd + qtdNoCarrinho(p.id) >= limite(p)) { toast(`Temos só ${p.estoque} ${p.estoque === 1 ? "unidade" : "unidades"}`); return; } qtd++; up(); };
+      const opSel = () => { const sel = $('input[name="op"]:checked'); return sel ? sel.value : op1; };
+      $("#dMais").onclick = () => { if (qtd + usadoItem(p, opSel()) >= limiteItem(p, opSel())) { toast(msgLimite(p, opSel())); return; } qtd++; up(); };
       $("#dAdd").onclick = () => {
         const sel = $('input[name="op"]:checked');
-        adicionar(p.id, qtd, sel ? sel.value : ops[0]?.nome || "");
+        adicionar(p.id, qtd, sel ? sel.value : op1);
         fecharModal();
       };
     }
-    $$('input[name="op"]').forEach((r) => (r.onchange = () => ($("#detCod").textContent = r.dataset.cod)));
+    $$('input[name="op"]').forEach((r) => (r.onchange = () => { $("#detCod").textContent = r.dataset.cod; qtd = 1; if ($("#dQtd")) up(); }));
     $("#dShare").onclick = async () => {
       const url = location.href.split("#")[0] + "#p=" + encodeURIComponent(p.id);
       const texto = `${p.nome} por ${brl(p.final)} na ${CFG.nome} 🍫`;
@@ -594,7 +631,7 @@
     const itens = carrinho.map((i) => {
       const p = MAPA.get(i.id); if (!p) return null;
       const op = p.opcoes.find((o) => o.nome === i.opcao);
-      return { id: p.id, consultar: p.status === "consultar", qtd: i.qtd, nome: p.nome, opcao: p.opcoes.length > 1 ? i.opcao : "", peso: p.peso, cod: op ? op.cod : p.id, unit: p.final, total: round2(p.final * i.qtd) };
+      return { id: p.opEstoque && op ? op.cod : p.id, pid: p.id, consultar: p.status === "consultar", qtd: i.qtd, nome: p.nome, opcao: p.opcoes.length > 1 ? i.opcao : "", peso: p.peso, cod: op ? op.cod : p.id, unit: p.final, total: round2(p.final * i.qtd) };
     }).filter(Boolean);
 
     const receb = r === "retirada" ? "🏠 Retirada com a vendedora" : r === "retiro" ? `🚚 Entrega grátis no bairro do ${gratis[0]}` : `🚚 Entrega em ${dados.bairro} (${fee === null ? "taxa a combinar" : "taxa " + brl(fee)})`;
@@ -633,7 +670,15 @@
     notificar(pedido);
 
     // baixa local imediata (a planilha é atualizada pelo script da Planilha Google)
-    itens.forEach((it) => { const p = MAPA.get(it.id); if (p && p.estoque !== null) { p.estoque = Math.max(0, p.estoque - it.qtd); if (!p.estoque) p.status = "esgotado"; } });
+    itens.forEach((it) => {
+      const p = MAPA.get(it.pid || it.id); if (!p) return;
+      const o = opDe(p, it.opcao);
+      if (o) {
+        if (o.estoque !== null) { o.estoque = Math.max(0, o.estoque - it.qtd); if (!o.estoque) o.esgotado = true; }
+        if (p.estoque !== null) p.estoque = Math.max(0, p.estoque - it.qtd);
+        if (p.opcoes.every((x) => x.esgotado)) p.status = "esgotado";
+      } else if (p.estoque !== null) { p.estoque = Math.max(0, p.estoque - it.qtd); if (!p.estoque) p.status = "esgotado"; }
+    });
     ultimoPedido = { numero, link, total, fee, pag: dados.pag, vend: vend.nome };
     carrinho = []; salvar();
     etapa = "ok"; $("#toast").classList.remove("mostrar"); renderVitrine(); renderGaveta(); atualizarCarrinhoUI();
@@ -789,7 +834,7 @@
     const m = location.hash.match(/^#p=(.+)$/);
     if (m) abrirProduto(decodeURIComponent(m[1]));
     // Atualização automática: confere a planilha a cada 2 minutos enquanto o site está aberto
-    const ass = () => JSON.stringify(PRODUTOS.map((p) => [p.id, p.nome, p.final, p.status, p.estoque, [...p.dest]]));
+    const ass = () => JSON.stringify(PRODUTOS.map((p) => [p.id, p.nome, p.final, p.status, p.estoque, [...p.dest], p.opcoes.map((o) => [o.nome, o.estoque, o.esgotado])]));
     let assinatura = ass();
     setInterval(async () => {
       if (document.hidden || !$("#modal").hidden) return;
