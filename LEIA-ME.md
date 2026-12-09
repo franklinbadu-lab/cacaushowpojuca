@@ -41,9 +41,9 @@ No **primeiro pedido** feito no site, o serviço FormSubmit envia um e-mail de *
 
 ## 3) Atualizar preços e produtos (o site atualiza sozinho)
 
-A tabela de produtos fica numa **Planilha Google**: **Produtos - Cacau Show Pojuca (site)**, no Google Drive.
+A tabela de produtos fica numa **Planilha Google**: **Cópia de Produtos - Cacau Show Pojuca (site)**, no Google Drive da conta franbadu1983@gmail.com. É **essa** planilha que o site lê.
 
-**Link:** https://docs.google.com/spreadsheets/d/1vvuxdkYDOZ1uquKtloABkFEe58pt6MdZ5QRyQxIj6QQ/edit
+**Link:** https://docs.google.com/spreadsheets/d/1o5tJoCIBwXP0cfJoC9f055Sp8AhG0XGT3pfXLP25nyM/edit
 
 **Toda alteração salva na planilha aparece no site sozinha**, sem enviar nada ao GitHub:
 - quem abrir o site vê a versão nova na hora;
@@ -112,15 +112,9 @@ Na planilha, a coluna **estoque** tem a quantidade de cada produto que está com
 
 Depois disso, cada pedido também fica registrado na aba **Pedidos** (com a baixa feita) e chega por e-mail.
 
-### Passar a planilha para a conta da Taise (taisesnts@gmail.com)
+### Trocar de planilha no futuro
 
-A planilha original está numa conta de empresa e não dá para transferir a dona para um Gmail. Por isso a Taise faz uma cópia na conta dela, e o site passa a ler a cópia:
-
-1. Entrando com **taisesnts@gmail.com**, abra a planilha **"Produtos - Cacau Show Pojuca (site)"** (ela já está compartilhada com a Taise como editora) → **Arquivo → Fazer uma cópia** → guarde no Drive dela.
-2. Na cópia: **Compartilhar → Acesso geral → "Qualquer pessoa com o link" → Leitor → Concluído**.
-3. Na cópia, instale a baixa automática (passos 1 a 6 acima) e cole o link `/exec` na célula **B2 da aba Config da cópia**.
-4. Copie o endereço da cópia (barra do navegador) e cole na **planilha ORIGINAL**, aba **Config**, célula **B3** (ao lado de `planilhaUrl`).
-5. Em até 1 minuto o site passa a usar a cópia da Taise. A partir daí, edite **só a cópia**. A original não deve ser apagada, porque é ela que aponta para a cópia.
+O site lê a planilha cujo link está no arquivo `config.js` (`planilhaUrl`). Para trocar sem mexer no site, cole o link da planilha nova na célula **B3** (`planilhaUrl`) da aba **Config** da planilha atual. A planilha nova precisa estar em **Compartilhar → "Qualquer pessoa com o link" → Leitor**, e o link do script dela vai na **B2** da aba Config dela.
 
 ## 5) Fotos
 

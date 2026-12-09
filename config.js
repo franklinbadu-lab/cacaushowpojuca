@@ -24,7 +24,7 @@ window.LOJA = {
   /* Tabela de produtos — Planilha Google (o site atualiza sozinho a cada alteração):
      cole aqui o link da planilha. Ela precisa estar compartilhada como
      "Qualquer pessoa com o link: Leitor". Se o link falhar, o site usa produtos.xlsx. */
-  planilhaUrl: "https://docs.google.com/spreadsheets/d/1vvuxdkYDOZ1uquKtloABkFEe58pt6MdZ5QRyQxIj6QQ/edit",
+  planilhaUrl: "https://docs.google.com/spreadsheets/d/1o5tJoCIBwXP0cfJoC9f055Sp8AhG0XGT3pfXLP25nyM/edit",
   planilhaAba: "Produtos",
 
   /* Vendedoras que recebem o pedido no WhatsApp (DDI 55 + DDD + número, só dígitos) */
