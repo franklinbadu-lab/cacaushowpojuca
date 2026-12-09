@@ -125,18 +125,30 @@
     return parseCSV(await r.text());
   }
 
-  /* Aba "Config" da Planilha Google: permite ligar o script de estoque sem mexer no site */
-  async function carregarConfigPlanilha() {
-    const m = String(CFG.planilhaUrl || "").match(/docs\.google\.com\/spreadsheets\/d\/([\w-]{20,})/);
-    if (!m) return;
+  /* Aba "Config" da Planilha Google:
+     - webhookPedidos: link do script de estoque (baixa automática)
+     - planilhaUrl: link de OUTRA planilha que passa a alimentar o site (troca de conta sem mexer no site) */
+  const idPlanilha = (u) => (String(u || "").match(/docs\.google\.com\/spreadsheets\/d\/([\w-]{20,})/) || [])[1];
+  async function lerConfig(url) {
+    const id = idPlanilha(url); const out = {};
+    if (!id) return out;
     try {
-      const r = await fetch(`https://docs.google.com/spreadsheets/d/${m[1]}/gviz/tq?tqx=out:csv&headers=1&sheet=Config&_=${Date.now()}`, { cache: "no-store" });
-      if (!r.ok) return;
-      parseCSV(await r.text()).forEach(([k, v]) => {
-        k = norm(k); v = String(v || "").trim();
-        if (k === "webhookpedidos" && /^https:\/\/script\.google(usercontent)?\.com\//.test(v)) CFG.webhookPedidos = v;
-      });
+      const r = await fetch(`https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv&headers=1&sheet=Config&_=${Date.now()}`, { cache: "no-store" });
+      if (r.ok) parseCSV(await r.text()).forEach(([k, v]) => { out[norm(k)] = String(v || "").trim(); });
     } catch (_) {}
+    return out;
+  }
+  const ehScript = (v) => /^https:\/\/script\.google(usercontent)?\.com\//.test(v || "");
+  async function carregarConfigPlanilha() {
+    let c = await lerConfig(CFG.planilhaUrl);
+    const nova = c.planilhaurl;
+    if (nova && idPlanilha(nova) && idPlanilha(nova) !== idPlanilha(CFG.planilhaUrl)) {
+      CFG.planilhaUrl = nova;
+      const c2 = await lerConfig(nova);
+      if (ehScript(c2.webhookpedidos)) c = c2;
+      else if (Object.keys(c2).length) c = { webhookpedidos: c2.webhookpedidos || "" };
+    }
+    if (ehScript(c.webhookpedidos)) CFG.webhookPedidos = c.webhookpedidos;
   }
 
   async function carregarProdutos() {
@@ -767,7 +779,7 @@
 
   async function iniciar() {
     preencherLoja(); capa();
-    carregarConfigPlanilha();
+    await Promise.race([carregarConfigPlanilha(), new Promise((ok) => setTimeout(ok, 4000))]);
     try { await carregarProdutos(); }
     catch (err) {
       $("#vitrine").innerHTML = `<div class="vazio"><b>Não foi possível carregar os produtos</b>Verifique sua conexão e tente novamente.<br><br><button class="btn btn--escuro" onclick="location.reload()">Tentar de novo</button></div>`;

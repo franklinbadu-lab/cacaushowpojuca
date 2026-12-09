@@ -112,6 +112,16 @@ Na planilha, a coluna **estoque** tem a quantidade de cada produto que está com
 
 Depois disso, cada pedido também fica registrado na aba **Pedidos** (com a baixa feita) e chega por e-mail.
 
+### Passar a planilha para a conta da Taise (taisesnts@gmail.com)
+
+A planilha original está numa conta de empresa e não dá para transferir a dona para um Gmail. Por isso a Taise faz uma cópia na conta dela, e o site passa a ler a cópia:
+
+1. Entrando com **taisesnts@gmail.com**, abra a planilha **"Produtos - Cacau Show Pojuca (site)"** (ela já está compartilhada com a Taise como editora) → **Arquivo → Fazer uma cópia** → guarde no Drive dela.
+2. Na cópia: **Compartilhar → Acesso geral → "Qualquer pessoa com o link" → Leitor → Concluído**.
+3. Na cópia, instale a baixa automática (passos 1 a 6 acima) e cole o link `/exec` na célula **B2 da aba Config da cópia**.
+4. Copie o endereço da cópia (barra do navegador) e cole na **planilha ORIGINAL**, aba **Config**, célula **B3** (ao lado de `planilhaUrl`).
+5. Em até 1 minuto o site passa a usar a cópia da Taise. A partir daí, edite **só a cópia**. A original não deve ser apagada, porque é ela que aponta para a cópia.
+
 ## 5) Fotos
 
 Veja `fotos/COMO-COLOCAR-AS-FOTOS.txt`. Resumo: salve a imagem com o **código do produto** como nome (`1002633.jpg`), de preferência quadrada e com fundo claro. Enquanto não houver foto, o site mostra uma ilustração elegante.
