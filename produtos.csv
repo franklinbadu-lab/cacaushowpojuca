@@ -17,7 +17,7 @@
 1000668;Panettone Premium laCreme;Natal;750 g;Massa macia, gotas ao leite, recheio cremoso de trufa ao leite laCreme e cobertura de chocolate ao leite laCreme.;149,99;;;A consultar;;Natal;;;;
 1003489;Panettone laCreme ao Leite;Natal;650 g;Massa tradicional macia com recheio cremoso de trufa ao leite laCreme.;109,99;;;A consultar;;Natal;;;;
 1004226;Panettone laCreme Mezzo Zero Adição de Açúcares;Natal;650 g;Gotas ao leite e recheios de trufa ao leite e branca, zero adição de açúcares.;109,99;;;A consultar;;Natal;;;;
-1004222;Panettone Dreams Speculoos com Chocolate Gold;Natal;750 g;Sabor speculoos com gotas ao leite, recheio de trufa branca caramelizada e cobertura de chocolate branco caramelizado.;142,00;;0,00;Disponível;1;Natal;;;;
+1004222;Panettone Dreams Speculoos Gold;Natal;750 g;Sabor speculoos com gotas ao leite, recheio de trufa branca caramelizada e cobertura de chocolate branco caramelizado.;142,00;;0,00;Disponível;1;Natal;;;;
 1003834;Caixa Magia do Natal;Natal;156 g;Bombons ao leite com recheio de speculoos e bombons ao leite e branco com recheio de avelã branca.;64,99;;;A consultar;;Natal;;;;
 1004225;Panettone Dreams Pistache com Fondue;Natal;900 g;Gotas ao leite, recheio de trufa branca e cobertura ao leite com riscos verdes. Acompanha fondue de creme de pistache com wafer.;159,99;;;A consultar;;Natal;;;;
 1003796;Panettone Dreams Fondue Mil-folhas;Natal;900 g;Gotas ao leite, recheio de trufa branca, cobertura ao leite. Acompanha fondue sabor mil-folhas com wafer.;149,99;;;A consultar;;Natal;;;;
@@ -165,7 +165,7 @@
 1004049;Tablete Bless Branco;Bless Zero Açúcar;20 g;Chocolate branco, zero adição de açúcares e lactose.;6,99;;;A consultar;;;;;;
 1004235;Tablete Bless 70% Cacau;Bless Zero Açúcar;20 g;Chocolate 70% cacau, zero adição de açúcares (único item da linha que não é zero lactose).;6,99;;;A consultar;;;;;;
 1004047;Tablete Bless ao Leite;Bless Zero Açúcar;20 g;Chocolate ao leite, zero adição de açúcares e lactose.;6,99;;;A consultar;;;;;;
-1003725;Tablete Bless Castanha-de-caju;Bless Zero Açúcar;20 g;Chocolate ao leite zero adição de açúcar com pedaços de castanha-de-caju.;6,99;;;A consultar;;;;;;
+1003725;Tablete Bless Castanha-de-caju;Bless Zero Açúcar;20 g;Chocolate ao leite com pedaços de castanha-de-caju, zero adição de açúcares.;6,99;;;A consultar;;;;;;
 1003298;Miau Bless ao Leite Zero Lactose;Bless Zero Açúcar;70 g;Chocolate ao leite zero lactose em formato de língua de gato.;23,49;;;Disponível;1;;;;;
 1004044;Trufa Bless Branca;Bless Zero Açúcar;30 g;Trufa de chocolate branco, zero adição de açúcares e lactose.;6,99;;;A consultar;;;;;;
 1004043;Trufa Bless ao Leite;Bless Zero Açúcar;30 g;Trufa de chocolate ao leite, zero adição de açúcares e lactose.;6,99;;;A consultar;;;;;;
@@ -182,12 +182,12 @@
 1002633;Trufa ao Leite Tradicional;Trufas;30 g;Chocolate ao leite com recheio tradicional.;5,29;;;A consultar;;Mais vendido;;;;
 1002604;Trufa Morango;Trufas;30 g;Chocolate ao leite com recheio de morango (com frutas de verdade).;5,29;;;A consultar;;;;;;
 1002639;Trufa Maracujá;Trufas;30 g;Chocolate ao leite com recheio de maracujá (com frutas de verdade).;5,29;;;A consultar;;;;;;
-1004176;Trufa 55% Cacau;Trufas;30 g;55% cacau com recheio de chocolate intenso. Novidade na linha de trufas!;5,29;;;A consultar;;Lançamento;;;;
+1004176;Trufa 55% Cacau;Trufas;30 g;Chocolate 55% cacau com recheio de chocolate intenso. Novidade na linha de trufas!;5,29;;;A consultar;;Lançamento;;;;
 1003424;Trufa Torta de Limão;Trufas;30 g;Chocolate branco com recheio sabor torta de limão.;5,29;;;A consultar;;;;;;
 1002641;Trufa Menta;Trufas;30 g;Chocolate ao leite com recheio de menta.;5,29;;;A consultar;;;;;;
 1002634;Trufa Branca;Trufas;30 g;Chocolate branco com recheio de chocolate branco.;5,29;;;A consultar;;;;;;
 1002622;Trufa Coco;Trufas;30 g;Chocolate ao leite com recheio de coco.;5,29;;;A consultar;;;;;;
-1002616;Trufa Mesclada;Trufas;30 g;Mesclada de chocolate ao leite e chocolate branco.;5,29;;;A consultar;;;;;;
+1002616;Trufa Mesclada;Trufas;30 g;Trufa de chocolate ao leite e chocolate branco mesclados.;5,29;;;A consultar;;;;;;
 1002724;Trufa Amendoim;Trufas;30 g;Chocolate ao leite com recheio de amendoim.;5,29;;;A consultar;;;;;;
 1002193;Trufa laCreme ao Leite;Trufas;13,5 g;Chocolate ao leite laCreme com recheio de trufa ao leite.;3,79;;;A consultar;;Mais vendido;;;;
 1002194;Trufa laCreme Branca;Trufas;13,5 g;Chocolate branco laCreme com recheio de trufa branca.;3,79;;;A consultar;;;;;;
