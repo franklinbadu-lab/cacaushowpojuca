@@ -138,7 +138,7 @@
     } catch (_) {}
     return out;
   }
-  const ehScript = (v) => /^https:\/\/script\.google(usercontent)?\.com\//.test(v || "");
+  const ehScript = (v) => /^https:\/\/script\.google\.com\/(a\/[^/]+\/)?macros\/s\/[\w-]{20,}\/exec\/?$/.test(String(v || "").trim());
   async function carregarConfigPlanilha() {
     let c = await lerConfig(CFG.planilhaUrl);
     const nova = c.planilhaurl;
