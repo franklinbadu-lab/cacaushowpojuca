@@ -67,6 +67,11 @@
     const promo = num(o.preco_promocional);
     const status = norm(o.status).replace(/\s+/g, "");
     const st = /^(esg|indisp|falt|sem)/.test(status) ? "esgotado" : /consult/.test(status) ? "consultar" : status.startsWith("ult") ? "ultimas" : status.startsWith("ocul") ? "oculto" : "disponivel";
+    // Estoque: número = controla (0 ou menos = Indisponível); vazio = vale só o status
+    const est = num(o.estoque);
+    const estoque = isNaN(est) ? null : Math.max(0, Math.floor(est));
+    let stF = st;
+    if (estoque !== null && st !== "oculto") stF = estoque <= 0 ? "esgotado" : st === "esgotado" ? "esgotado" : "disponivel";
     const destTxt = Object.keys(o).filter((k) => k.startsWith("destaque")).map((k) => o[k]).join(",");
     const dest = new Set(destTxt.split(/[,|/;]+/).map(chaveDest).filter(Boolean));
     const preco = round2(tabela + ac);
@@ -82,7 +87,7 @@
       id: String(o.codigo).trim(), idx, nome: (o.produto || "").trim(), cat: (o.categoria || "Outros").trim(),
       peso: (o.peso || "").trim(), desc: (o.descricao || "").trim(), preco, precoPromo, final: precoPromo || preco,
       busca: norm([o.produto, o.categoria, o.descricao, o.codigo, o.peso, destNomes, opcoes.map((x) => x.nome + " " + x.cod).join(" ")].join(" ")),
-      status: st, dest, opcoes, foto: (o.foto || "").trim(), mais18: /18/.test(o.aviso || ""),
+      status: stF, estoque, dest, opcoes, foto: (o.foto || "").trim(), mais18: /18/.test(o.aviso || ""),
       nomeBusca: norm(o.produto),
     };
   }
@@ -178,11 +183,17 @@
   const chaveItem = (id, op) => id + (op ? "::" + op : "");
   function limparInvalidos() {
     carrinho = carrinho.filter((i) => { const p = MAPA.get(i.id); return p && p.status !== "esgotado"; });
+    carrinho.forEach((i) => { const p = MAPA.get(i.id); const outros = qtdNoCarrinho(i.id) - i.qtd; i.qtd = Math.max(0, Math.min(i.qtd, limite(p) - outros)); });
+    carrinho = carrinho.filter((i) => i.qtd > 0);
     salvar();
   }
+  const limite = (p) => (p.estoque === null ? Infinity : p.estoque);
   function qtdNoCarrinho(id) { return carrinho.filter((i) => i.id === id).reduce((s, i) => s + i.qtd, 0); }
   function adicionar(id, qtd = 1, opcao = "") {
     const p = MAPA.get(id); if (!p || p.status === "esgotado") return;
+    const livre = limite(p) - qtdNoCarrinho(id);
+    if (livre <= 0) { toast(`Temos só ${p.estoque} ${p.estoque === 1 ? "unidade" : "unidades"} de ${p.nome}`); return; }
+    if (qtd > livre) { toast(`Temos só ${p.estoque} ${p.estoque === 1 ? "unidade" : "unidades"}: ajustamos a quantidade`); qtd = livre; }
     const k = chaveItem(id, opcao);
     const it = carrinho.find((i) => i.k === k);
     if (it) it.qtd += qtd; else carrinho.push({ k, id, opcao, qtd });
@@ -191,6 +202,8 @@
   }
   function mudarQtd(k, delta) {
     const it = carrinho.find((i) => i.k === k); if (!it) return;
+    const p = MAPA.get(it.id);
+    if (delta > 0 && p && qtdNoCarrinho(it.id) + delta > limite(p)) { toast(`Temos só ${p.estoque} ${p.estoque === 1 ? "unidade" : "unidades"} de ${p.nome}`); return; }
     it.qtd += delta;
     if (it.qtd <= 0) carrinho = carrinho.filter((i) => i.k !== k);
     salvar(); atualizarCarrinhoUI();
@@ -229,6 +242,8 @@
     if (p.status === "esgotado") return '<span class="disp disp--esgotado">Indisponível</span>';
     if (p.status === "consultar") return '<span class="disp disp--consultar">A consultar · confirmamos no WhatsApp</span>';
     if (p.status === "ultimas") return '<span class="disp disp--ultimas">Últimas unidades</span>';
+    if (p.estoque !== null && p.estoque <= 3) return `<span class="disp disp--ultimas">${p.estoque === 1 ? "Última unidade" : "Últimas " + p.estoque + " unidades"}</span>`;
+    if (p.estoque !== null) return `<span class="disp disp--ok">Pronta entrega · ${p.estoque} em estoque</span>`;
     return '<span class="disp disp--ok">Disponível</span>';
   }
   function precoHTML(p) {
@@ -385,7 +400,7 @@
     const up = () => { $("#dQtd").textContent = qtd; $("#dTotal").textContent = brl(p.final * qtd); };
     if (!esg) {
       $("#dMenos").onclick = () => { if (qtd > 1) { qtd--; up(); } };
-      $("#dMais").onclick = () => { qtd++; up(); };
+      $("#dMais").onclick = () => { if (qtd + qtdNoCarrinho(p.id) >= limite(p)) { toast(`Temos só ${p.estoque} ${p.estoque === 1 ? "unidade" : "unidades"}`); return; } qtd++; up(); };
       $("#dAdd").onclick = () => {
         const sel = $('input[name="op"]:checked');
         adicionar(p.id, qtd, sel ? sel.value : ops[0]?.nome || "");
@@ -553,7 +568,7 @@
     const itens = carrinho.map((i) => {
       const p = MAPA.get(i.id); if (!p) return null;
       const op = p.opcoes.find((o) => o.nome === i.opcao);
-      return { consultar: p.status === "consultar", qtd: i.qtd, nome: p.nome, opcao: p.opcoes.length > 1 ? i.opcao : "", peso: p.peso, cod: op ? op.cod : p.id, unit: p.final, total: round2(p.final * i.qtd) };
+      return { id: p.id, consultar: p.status === "consultar", qtd: i.qtd, nome: p.nome, opcao: p.opcoes.length > 1 ? i.opcao : "", peso: p.peso, cod: op ? op.cod : p.id, unit: p.final, total: round2(p.final * i.qtd) };
     }).filter(Boolean);
 
     const receb = r === "retirada" ? "🏠 Retirada com a vendedora" : r === "retiro" ? `🚚 Entrega grátis no bairro do ${gratis[0]}` : `🚚 Entrega em ${dados.bairro} (${fee === null ? "taxa a combinar" : "taxa " + brl(fee)})`;
@@ -591,9 +606,11 @@
     const pedido = { numero, data: agora.toLocaleString("pt-BR"), vendedora: vend.nome, ...dados, recebimento: receb, itens, subtotal: sub, entrega: fee, total, mensagem: msg };
     notificar(pedido);
 
+    // baixa local imediata (a planilha é atualizada pelo script da Planilha Google)
+    itens.forEach((it) => { const p = MAPA.get(it.id); if (p && p.estoque !== null) { p.estoque = Math.max(0, p.estoque - it.qtd); if (!p.estoque) p.status = "esgotado"; } });
     ultimoPedido = { numero, link, total, fee, pag: dados.pag, vend: vend.nome };
     carrinho = []; salvar();
-    etapa = "ok"; $("#toast").classList.remove("mostrar"); renderGaveta(); atualizarCarrinhoUI();
+    etapa = "ok"; $("#toast").classList.remove("mostrar"); renderVitrine(); renderGaveta(); atualizarCarrinhoUI();
   }
 
   function notificar(p) {
@@ -715,8 +732,27 @@
     $("#contatosRodape").innerHTML = html;
   }
 
+  /* Capa: alterna as fotos a cada 5 segundos */
+  function capa() {
+    const fig = $("#heroFotos"); if (!fig) return;
+    const imgs = $$("img", fig); if (imgs.length < 2) return;
+    let i = 0, timer;
+    const pontos = $("#heroPontos");
+    pontos.innerHTML = imgs.map((_, k) => `<button type="button" aria-label="Foto ${k + 1}" class="${k ? "" : "ativo"}"></button>`).join("");
+    const ir = (n) => {
+      i = (n + imgs.length) % imgs.length;
+      imgs.forEach((im, k) => { im.classList.toggle("ativo", k === i); if (k === i) im.loading = "eager"; });
+      $$("button", pontos).forEach((b, k) => b.classList.toggle("ativo", k === i));
+      $("#heroLegenda").innerHTML = imgs[i].dataset.legenda || "";
+    };
+    const iniciarTimer = () => { clearInterval(timer); if (!matchMedia("(prefers-reduced-motion: reduce)").matches) timer = setInterval(() => { if (!document.hidden) ir(i + 1); }, 5000); };
+    $$("button", pontos).forEach((b, k) => (b.onclick = () => { ir(k); iniciarTimer(); }));
+    setTimeout(() => imgs.forEach((im) => (im.loading = "eager")), 2500);
+    iniciarTimer();
+  }
+
   async function iniciar() {
-    preencherLoja();
+    preencherLoja(); capa();
     try { await carregarProdutos(); }
     catch (err) {
       $("#vitrine").innerHTML = `<div class="vazio"><b>Não foi possível carregar os produtos</b>Verifique sua conexão e tente novamente.<br><br><button class="btn btn--escuro" onclick="location.reload()">Tentar de novo</button></div>`;
@@ -726,20 +762,21 @@
     const m = location.hash.match(/^#p=(.+)$/);
     if (m) abrirProduto(decodeURIComponent(m[1]));
     // Atualização automática: confere a planilha a cada 2 minutos enquanto o site está aberto
-    let assinatura = JSON.stringify(PRODUTOS.map((p) => [p.id, p.nome, p.final, p.status, [...p.dest]]));
+    const ass = () => JSON.stringify(PRODUTOS.map((p) => [p.id, p.nome, p.final, p.status, p.estoque, [...p.dest]]));
+    let assinatura = ass();
     setInterval(async () => {
       if (document.hidden || !$("#modal").hidden) return;
       try {
         const antes = PRODUTOS;
         await carregarProdutos();
-        const nova = JSON.stringify(PRODUTOS.map((p) => [p.id, p.nome, p.final, p.status, [...p.dest]]));
+        const nova = ass();
         if (!PRODUTOS.length) { PRODUTOS = antes; antes.forEach((p) => MAPA.set(p.id, p)); return; }
         if (nova === assinatura) return;
         assinatura = nova;
         const y = scrollY;
         limparInvalidos(); renderChips(); renderVitrine(); atualizarCarrinhoUI(); scrollTo(0, y);
       } catch (_) {}
-    }, 120000);
+    }, 60000);
   }
   iniciar();
 })();

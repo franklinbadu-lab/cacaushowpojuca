@@ -88,6 +88,30 @@ Os preços do site = **preço da loja Cacau Show + acréscimo**: **R$ 3,00** par
 
 Cada data marcada em **destaque** vira um botão de filtro e uma seção no site, e também entra na busca (quem digitar "páscoa" acha os produtos de Páscoa). A data que aparece em primeiro lugar, no início do site, é `campanhaAtual` no `config.js`. Hoje está `"natal"`. Depois do Natal, troque por `"anonovo"`, `"pascoa"`, `"diadasmaes"` etc.
 
+## 4.1) Estoque com baixa automática
+
+Na planilha, a coluna **estoque** tem a quantidade de cada produto que está com vocês.
+
+- **Cada pedido enviado pelo site baixa a quantidade sozinho.** Quando chega a **0**, o site mostra o produto como **INDISPONÍVEL** automaticamente.
+- O cliente não consegue pedir mais do que existe: o site avisa "Temos só X unidades".
+- Com até 3 unidades, o site mostra "Últimas X unidades"; acima disso, "Pronta entrega · X em estoque".
+- **Chegou mercadoria:** some a quantidade nova na coluna estoque.
+- **Pedido cancelado:** devolva a quantidade na coluna estoque.
+- **Estoque vazio** (célula em branco): o produto não tem controle de estoque e vale o que estiver em **status**. Hoje, os produtos fora da lista de estoque estão como **A consultar**.
+
+### Instalar a baixa automática (uma vez só, uns 5 minutos)
+
+1. Abra a Planilha Google dos produtos → menu **Extensões → Apps Script**.
+2. Apague o que estiver lá, cole **todo** o conteúdo do arquivo `google-apps-script.gs` e clique em **Salvar** (ícone de disquete).
+3. Clique em **Implantar → Nova implantação** → na engrenagem, escolha **App da Web**.
+   - *Executar como:* **Eu**
+   - *Quem pode acessar:* **Qualquer pessoa**
+4. Clique em **Implantar** e autorize com sua conta Google. Se aparecer "O Google não verificou este app", clique em **Avançado → Acessar (não seguro)**. O script é seu e só mexe nesta planilha.
+5. Copie o **URL do app da Web** (termina em `/exec`). Abra esse link no navegador: deve aparecer **"Funcionando ✓"**.
+6. Mande esse link para o Claude ligar ao site, ou cole você mesmo no `config.js`, em `webhookPedidos: "..."`, e envie ao GitHub.
+
+Depois disso, cada pedido também fica registrado na aba **Pedidos** (com a baixa feita) e chega por e-mail.
+
 ## 5) Fotos
 
 Veja `fotos/COMO-COLOCAR-AS-FOTOS.txt`. Resumo: salve a imagem com o **código do produto** como nome (`1002633.jpg`), de preferência quadrada e com fundo claro. Enquanto não houver foto, o site mostra uma ilustração elegante.
