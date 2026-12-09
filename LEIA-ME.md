@@ -90,6 +90,8 @@ Os preços do site = **preço da loja Cacau Show + acréscimo**: **R$ 3,00** par
 
 Ao lado das categorias, o cliente pode marcar **Só disponíveis**. O site passa a mostrar só os produtos com estoque, prontos para entrega, e esconde os "A consultar" e os "Indisponível". O número no botão é quantos produtos estão disponíveis agora. Categorias sem nenhum produto disponível somem enquanto o botão está marcado. Clicando de novo, volta a mostrar tudo.
 
+As categorias aparecem sempre inteiras, em até duas linhas. As que não cabem ficam no botão **"+ N categorias"**, que abre a lista completa.
+
 ### Datas comemorativas
 
 Cada data marcada em **destaque** vira um botão de filtro e uma seção no site, e também entra na busca (quem digitar "páscoa" acha os produtos de Páscoa). A data que aparece em primeiro lugar, no início do site, é `campanhaAtual` no `config.js`. Hoje está `"natal"`. Depois do Natal, troque por `"anonovo"`, `"pascoa"`, `"diadasmaes"` etc.

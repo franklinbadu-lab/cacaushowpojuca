@@ -359,6 +359,38 @@
     const bd = $("#soDisp");
     if (bd) { bd.setAttribute("aria-pressed", soDisp ? "true" : "false"); bd.classList.toggle("ativo", soDisp); bd.querySelector("small").textContent = PRODUTOS.filter(dispOk).length; }
     $("#chips").innerHTML = chips.map(([v, t]) => `<button class="chip ${v === CAMPANHA ? "chip--natal" : ""} ${v === filtro ? "ativo" : ""}" data-filtro="${esc(v)}">${esc(t)}</button>`).join("");
+    ajustarChips();
+  }
+
+  /* Categorias sempre inteiras: quebram em até 2 linhas; o que não cabe
+     fica atrás do botão "+ N categorias" (nada aparece cortado na borda). */
+  let chipsAbertos = false;
+  const LINHAS_CHIPS = 2;
+  function ajustarChips() {
+    const nav = $("#chips"); if (!nav) return;
+    nav.querySelector(".chip--mais")?.remove();
+    nav.parentElement.classList.toggle("aberto", chipsAbertos);
+    const todos = [...nav.querySelectorAll(".chip[data-filtro]")];
+    todos.forEach((c) => (c.hidden = false));
+    if (!todos.length || !nav.parentElement.offsetParent) return;
+    const ref = $("#soDisp") || todos[0];
+    const linha = (el) => Math.round((el.getBoundingClientRect().top - ref.getBoundingClientRect().top) / (ref.offsetHeight + 4));
+    const passou = () => todos.some((c) => !c.hidden && linha(c) >= LINHAS_CHIPS);
+    if (!passou() && !chipsAbertos) return;
+    const mais = document.createElement("button");
+    mais.type = "button"; mais.className = "chip chip--mais"; nav.appendChild(mais);
+    if (chipsAbertos) { mais.textContent = "Menos categorias ▴"; return; }
+    let ocultos = 0;
+    const visiveis = () => todos.filter((c) => !c.hidden);
+    while (ocultos < todos.length - 1) {
+      mais.textContent = `+ ${ocultos} categorias ▾`;
+      if (ocultos && !passou() && linha(mais) < LINHAS_CHIPS) break;
+      const v = visiveis(); let alvo = v[v.length - 1];
+      if (alvo.classList.contains("ativo")) alvo = v[v.length - 2];
+      if (!alvo) break;
+      alvo.hidden = true; ocultos++;
+    }
+    mais.textContent = `+ ${ocultos} ${ocultos === 1 ? "categoria" : "categorias"} ▾`;
   }
 
   function secao(id, titulo, sub, lista, { trilho = false, extra = "", ver = "" } = {}) {
@@ -428,7 +460,7 @@
   }
 
   function setFiltro(f, rolar = true) {
-    filtro = f; busca = ""; $("#busca").value = "";
+    filtro = f; chipsAbertos = false; busca = ""; $("#busca").value = "";
     renderChips(); renderVitrine();
     const chip = $(`.chip[data-filtro="${CSS.escape(f)}"]`); chip && chip.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
     if (rolar) $("#catalogo").scrollIntoView({ behavior: "smooth" });
@@ -800,6 +832,8 @@
   // texto curto na busca em telas estreitas (evita palavra cortada)
   const phBusca = () => { const i = $("#busca"); i.placeholder = matchMedia("(max-width:560px)").matches ? "Buscar produto…" : "Buscar produto, código ou data: trufa, panettone, páscoa…"; };
   phBusca(); addEventListener("resize", phBusca);
+  $("#chips").addEventListener("click", (e) => { if (e.target.closest(".chip--mais")) { chipsAbertos = !chipsAbertos; ajustarChips(); } });
+  let tChips; addEventListener("resize", () => { clearTimeout(tChips); tChips = setTimeout(ajustarChips, 120); });
   $("#soDisp").addEventListener("click", () => { soDisp = !soDisp; renderChips(); renderVitrine(); });
   $$('a[href="#sec-natal"]').forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); setFiltro(CAMPANHA); }));
 
