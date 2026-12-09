@@ -63,6 +63,8 @@ Os preços do site = **preço da loja Cacau Show + acréscimo**: **R$ 3,00** par
 - Deixe o compartilhamento como **"Qualquer pessoa com o link: Leitor"**, para o site conseguir ler. Para outra pessoa editar (Taise ou Jade), clique em **Compartilhar** e convide pelo e-mail como **Editor**.
 - Se a planilha ficar fora do ar, o site usa sozinho a cópia reserva `produtos.xlsx` que está no GitHub. De vez em quando, vale baixar a planilha (*Arquivo → Fazer download → Excel*) e enviar como `produtos.xlsx` para o GitHub, para manter a reserva em dia.
 
+> ⚠ **Não use o Filtro comum (funil) na aba Produtos.** O site só enxerga as linhas visíveis: produto escondido pelo filtro some do site. Para procurar, use **Dados → Visualizações de filtro → Criar nova** ou **Ctrl+F**. Para tirar um produto do site, mude o status para **Indisponível**.
+
 ### Colunas da planilha
 
 | Coluna | O que colocar |
