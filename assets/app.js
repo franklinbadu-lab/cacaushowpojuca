@@ -177,6 +177,14 @@
       p.estoque = p.opcoes.every((o) => o.estoque !== null) ? p.opcoes.reduce((t, o) => t + (o.esgotado ? 0 : o.estoque), 0) : null;
       if (p.status !== "oculto") p.status = temLivre ? (p.status === "consultar" && p.estoque === null ? "consultar" : "disponivel") : "esgotado";
     });
+    // Nunca mostrar "Indisponível": sem estoque (ou status Indisponível) vira "A consultar".
+    // Para voltar ao comportamento antigo, use nuncaIndisponivel: false no config.js.
+    if (CFG.nuncaIndisponivel !== false) todos.forEach((p) => {
+      if (p.opEstoque) p.opcoes.forEach((o) => {
+        if (o.esgotado || o.estoque === 0) { o.esgotado = false; o.estoque = null; o.consultar = true; }
+      });
+      if (p.status === "esgotado") { p.status = "consultar"; p.estoque = null; }
+    });
     PRODUTOS = todos.filter((p) => p.status !== "oculto" && !filhos.has(p.id));
     PRODUTOS.forEach((p) => MAPA.set(p.id, p));
   }
@@ -668,7 +676,7 @@
     const itens = carrinho.map((i) => {
       const p = MAPA.get(i.id); if (!p) return null;
       const op = p.opcoes.find((o) => o.nome === i.opcao);
-      return { id: p.opEstoque && op ? op.cod : p.id, pid: p.id, consultar: p.status === "consultar", qtd: i.qtd, nome: p.nome, opcao: p.opcoes.length > 1 ? i.opcao : "", peso: p.peso, cod: op ? op.cod : p.id, unit: p.final, total: round2(p.final * i.qtd) };
+      return { id: p.opEstoque && op ? op.cod : p.id, pid: p.id, consultar: p.status === "consultar" || !!(op && op.consultar), qtd: i.qtd, nome: p.nome, opcao: p.opcoes.length > 1 ? i.opcao : "", peso: p.peso, cod: op ? op.cod : p.id, unit: p.final, total: round2(p.final * i.qtd) };
     }).filter(Boolean);
 
     const receb = r === "retirada" ? "🏠 Retirada com a vendedora" : r === "retiro" ? `🚚 Entrega grátis no bairro do ${gratis[0]}` : `🚚 Entrega em ${dados.bairro} (${fee === null ? "taxa a combinar" : "taxa " + brl(fee)})`;
@@ -711,10 +719,14 @@
       const p = MAPA.get(it.pid || it.id); if (!p) return;
       const o = opDe(p, it.opcao);
       if (o) {
-        if (o.estoque !== null) { o.estoque = Math.max(0, o.estoque - it.qtd); if (!o.estoque) o.esgotado = true; }
+        const nunca = CFG.nuncaIndisponivel !== false;
+        if (o.estoque !== null) { o.estoque = Math.max(0, o.estoque - it.qtd); if (!o.estoque) { if (nunca) { o.estoque = null; o.consultar = true; } else o.esgotado = true; } }
         if (p.estoque !== null) p.estoque = Math.max(0, p.estoque - it.qtd);
         if (p.opcoes.every((x) => x.esgotado)) p.status = "esgotado";
-      } else if (p.estoque !== null) { p.estoque = Math.max(0, p.estoque - it.qtd); if (!p.estoque) p.status = "esgotado"; }
+      } else if (p.estoque !== null) {
+        p.estoque = Math.max(0, p.estoque - it.qtd);
+        if (!p.estoque) { if (CFG.nuncaIndisponivel !== false) { p.status = "consultar"; p.estoque = null; } else p.status = "esgotado"; }
+      }
     });
     ultimoPedido = { numero, link, total, fee, pag: dados.pag, vend: vend.nome };
     carrinho = []; salvar();

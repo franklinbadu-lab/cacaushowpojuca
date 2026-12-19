@@ -13,6 +13,10 @@ window.LOJA = {
      halloween, blackfriday */
   campanhaAtual: "natal",
 
+  /* true = nenhum produto aparece como "Indisponível": sem estoque vira "A consultar"
+     (o cliente pode pedir e a vendedora confirma). false = mostra "Indisponível". */
+  nuncaIndisponivel: true,
+
   /* Valor somado ao preço da loja Cacau Show em CADA produto (R$):
      - preço da loja a partir de R$ 20,00  -> soma R$ 3,00 (acrescimo)
      - preço da loja abaixo de R$ 20,00    -> soma R$ 2,00 (acrescimoMenor)
